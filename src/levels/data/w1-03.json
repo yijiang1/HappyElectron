@@ -1,0 +1,36 @@
+{
+  "id": "w1-03",
+  "world": 1,
+  "worldName": "1. First Flight",
+  "name": "Castle Flank Shot",
+  "brief": "A near-direct graze whips the electron into the distant Castle flank!",
+  "goalText": "Curve into the Castle flank target (x: 620–800)",
+  "atoms": [
+    {
+      "x": 480,
+      "y": 270,
+      "Z": 79,
+      "cloud": false,
+      "label": "😠 Big Proton"
+    }
+  ],
+  "goal": {
+    "targetArea": {
+      "name": "Castle",
+      "icon": "🏰",
+      "xMin": 620,
+      "xMax": 800,
+      "side": "bottom"
+    }
+  },
+  "beam": {
+    "minImpact": -30,
+    "maxImpact": 30,
+    "defaultImpact": -10,
+    "minEnergy": 40,
+    "maxEnergy": 120,
+    "defaultEnergy": 80
+  },
+  "par": 3,
+  "winNote": "Massive deflection! Intense Coulomb pull flung the electron right into the Castle."
+}

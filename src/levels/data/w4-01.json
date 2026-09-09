@@ -1,0 +1,43 @@
+{
+  "id": "w4-01",
+  "world": 4,
+  "worldName": "4. Mixed Neighborhood",
+  "name": "Little & Big Proton",
+  "brief": "A light proton (Z=6) and a heavy proton (Z=79). Use both to reach Treehouse!",
+  "goalText": "Curve past both protons into Treehouse (x: 560–700)",
+  "atoms": [
+    {
+      "x": 420,
+      "y": 250,
+      "Z": 6,
+      "cloud": false,
+      "label": "🙂 Little Proton"
+    },
+    {
+      "x": 520,
+      "y": 290,
+      "Z": 79,
+      "cloud": false,
+      "label": "😠 Big Proton"
+    }
+  ],
+  "goal": {
+    "targetArea": {
+      "name": "Treehouse",
+      "icon": "🌳",
+      "xMin": 560,
+      "xMax": 700,
+      "side": "bottom"
+    }
+  },
+  "beam": {
+    "minImpact": -140,
+    "maxImpact": 20,
+    "defaultImpact": 0,
+    "minEnergy": 60,
+    "maxEnergy": 250,
+    "defaultEnergy": 100
+  },
+  "par": 3,
+  "winNote": "Little proton barely nudged you, but the Big Proton finished the curve!"
+}

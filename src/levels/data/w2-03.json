@@ -1,0 +1,43 @@
+{
+  "id": "w2-03",
+  "world": 2,
+  "worldName": "2. Proton Village",
+  "name": "The Proton Gate",
+  "brief": "Thread the needle between two symmetric protons to land in Home!",
+  "goalText": "Shoot through the gate into Home (x: 420–540)",
+  "atoms": [
+    {
+      "x": 410,
+      "y": 270,
+      "Z": 79,
+      "cloud": false,
+      "label": "😠 Gate Left"
+    },
+    {
+      "x": 550,
+      "y": 270,
+      "Z": 79,
+      "cloud": false,
+      "label": "😠 Gate Right"
+    }
+  ],
+  "goal": {
+    "targetArea": {
+      "name": "Home",
+      "icon": "🏠",
+      "xMin": 420,
+      "xMax": 540,
+      "side": "bottom"
+    }
+  },
+  "beam": {
+    "minImpact": -140,
+    "maxImpact": -60,
+    "defaultImpact": -100,
+    "minEnergy": 40,
+    "maxEnergy": 250,
+    "defaultEnergy": 100
+  },
+  "par": 3,
+  "winNote": "Split the uprights! Balanced electrostatic forces balanced out."
+}

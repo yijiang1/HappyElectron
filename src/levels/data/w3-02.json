@@ -1,0 +1,47 @@
+{
+  "id": "w3-02",
+  "world": 3,
+  "worldName": "3. Mud Swamp",
+  "name": "Double Mud Hazard",
+  "brief": "Two mud pools in the swamp! Skim both to lose 15–50 eV and hit Treehouse.",
+  "goalText": "Land in Treehouse (x: 540–700) with 15–50 eV toll",
+  "atoms": [
+    {
+      "x": 440,
+      "y": 230,
+      "Z": 79,
+      "cloud": true,
+      "label": "💧 Swamp Pool 1"
+    },
+    {
+      "x": 520,
+      "y": 310,
+      "Z": 79,
+      "cloud": true,
+      "label": "💧 Swamp Pool 2"
+    }
+  ],
+  "goal": {
+    "targetArea": {
+      "name": "Treehouse",
+      "icon": "🌳",
+      "xMin": 540,
+      "xMax": 700,
+      "side": "bottom"
+    },
+    "loss": {
+      "min": 15,
+      "max": 50
+    }
+  },
+  "beam": {
+    "minImpact": -150,
+    "maxImpact": -50,
+    "defaultImpact": -80,
+    "minEnergy": 80,
+    "maxEnergy": 250,
+    "defaultEnergy": 180
+  },
+  "par": 4,
+  "winNote": "Survived both mud pools with plenty of momentum!"
+}

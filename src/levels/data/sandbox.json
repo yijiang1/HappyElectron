@@ -1,0 +1,36 @@
+{
+  "id": "sandbox",
+  "world": 0,
+  "worldName": "Playground",
+  "name": "Proton Playground",
+  "brief": "Drag grumpy protons anywhere, build mud zones, and experiment freely!",
+  "goalText": "Free play sandbox",
+  "atoms": [
+    {
+      "x": 480,
+      "y": 270,
+      "Z": 79,
+      "cloud": true,
+      "label": "😠 Big Proton"
+    }
+  ],
+  "goal": {
+    "targetArea": {
+      "name": "Home",
+      "icon": "🏠",
+      "xMin": 400,
+      "xMax": 560,
+      "side": "bottom"
+    }
+  },
+  "beam": {
+    "minImpact": -150,
+    "maxImpact": 150,
+    "defaultImpact": -60,
+    "minEnergy": 20,
+    "maxEnergy": 300,
+    "defaultEnergy": 100
+  },
+  "par": 1,
+  "winNote": "You are the Master of Happy Electron physics!"
+}

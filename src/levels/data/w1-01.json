@@ -1,0 +1,36 @@
+{
+  "id": "w1-01",
+  "world": 1,
+  "worldName": "1. First Flight",
+  "name": "The Grazing Curve",
+  "brief": "Launch from the left and curve gently past the Big Proton into Home!",
+  "goalText": "Curve past the proton and land in Home (x: 420–540)",
+  "atoms": [
+    {
+      "x": 480,
+      "y": 270,
+      "Z": 79,
+      "cloud": false,
+      "label": "😠 Big Proton"
+    }
+  ],
+  "goal": {
+    "targetArea": {
+      "name": "Home",
+      "icon": "🏠",
+      "xMin": 420,
+      "xMax": 540,
+      "side": "bottom"
+    }
+  },
+  "beam": {
+    "minImpact": -150,
+    "maxImpact": -60,
+    "defaultImpact": -120,
+    "minEnergy": 40,
+    "maxEnergy": 200,
+    "defaultEnergy": 100
+  },
+  "par": 2,
+  "winNote": "A gentle pull curved your electron right into Home sweet home!"
+}

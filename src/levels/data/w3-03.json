@@ -1,0 +1,40 @@
+{
+  "id": "w3-03",
+  "world": 3,
+  "worldName": "3. Mud Swamp",
+  "name": "Clean Ricochet",
+  "brief": "Avoid the thick mud center and ricochet cleanly into Castle!",
+  "goalText": "Land in Castle (x: 620–800) with under 28 eV mud loss",
+  "atoms": [
+    {
+      "x": 480,
+      "y": 270,
+      "Z": 79,
+      "cloud": true,
+      "label": "💧 Mud Boss"
+    }
+  ],
+  "goal": {
+    "targetArea": {
+      "name": "Castle",
+      "icon": "🏰",
+      "xMin": 620,
+      "xMax": 800,
+      "side": "bottom"
+    },
+    "loss": {
+      "min": 0,
+      "max": 28
+    }
+  },
+  "beam": {
+    "minImpact": -60,
+    "maxImpact": 40,
+    "defaultImpact": -15,
+    "minEnergy": 100,
+    "maxEnergy": 300,
+    "defaultEnergy": 180
+  },
+  "par": 4,
+  "winNote": "Fast launch powered right past the mud boundary!"
+}

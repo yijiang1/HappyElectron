@@ -1,0 +1,43 @@
+{
+  "id": "w2-01",
+  "world": 2,
+  "worldName": "2. Proton Village",
+  "name": "Twin Protons",
+  "brief": "Two grumpy protons in the village. Navigate past both into the Treehouse!",
+  "goalText": "Weave past the twin protons into Treehouse (x: 540–700)",
+  "atoms": [
+    {
+      "x": 430,
+      "y": 240,
+      "Z": 79,
+      "cloud": false,
+      "label": "😠 Proton 1"
+    },
+    {
+      "x": 530,
+      "y": 300,
+      "Z": 79,
+      "cloud": false,
+      "label": "😠 Proton 2"
+    }
+  ],
+  "goal": {
+    "targetArea": {
+      "name": "Treehouse",
+      "icon": "🌳",
+      "xMin": 540,
+      "xMax": 700,
+      "side": "bottom"
+    }
+  },
+  "beam": {
+    "minImpact": -150,
+    "maxImpact": -60,
+    "defaultImpact": -120,
+    "minEnergy": 40,
+    "maxEnergy": 250,
+    "defaultEnergy": 100
+  },
+  "par": 3,
+  "winNote": "Navigated the double pull like a pro!"
+}

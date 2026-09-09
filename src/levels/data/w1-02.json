@@ -1,0 +1,36 @@
+{
+  "id": "w1-02",
+  "world": 1,
+  "worldName": "1. First Flight",
+  "name": "Treehouse Crossing",
+  "brief": "Swoop closer to the Big Proton to bend across into the Treehouse!",
+  "goalText": "Curve across into the Treehouse target (x: 540–720)",
+  "atoms": [
+    {
+      "x": 480,
+      "y": 270,
+      "Z": 79,
+      "cloud": false,
+      "label": "😠 Big Proton"
+    }
+  ],
+  "goal": {
+    "targetArea": {
+      "name": "Treehouse",
+      "icon": "🌳",
+      "xMin": 540,
+      "xMax": 720,
+      "side": "bottom"
+    }
+  },
+  "beam": {
+    "minImpact": -150,
+    "maxImpact": -30,
+    "defaultImpact": -50,
+    "minEnergy": 40,
+    "maxEnergy": 200,
+    "defaultEnergy": 100
+  },
+  "par": 3,
+  "winNote": "Great slingshot! Close aim produced a sharp, beautiful curve into the Treehouse."
+}

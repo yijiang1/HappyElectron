@@ -1,0 +1,40 @@
+{
+  "id": "w4-03",
+  "world": 4,
+  "worldName": "4. Mixed Neighborhood",
+  "name": "Featherweight Mud",
+  "brief": "Light proton with whisper-thin mud. Skim into Treehouse with under 15 eV loss!",
+  "goalText": "Land in Treehouse (x: 540–680) with under 15 eV toll",
+  "atoms": [
+    {
+      "x": 480,
+      "y": 270,
+      "Z": 6,
+      "cloud": true,
+      "label": "🙂 Light Muddy"
+    }
+  ],
+  "goal": {
+    "targetArea": {
+      "name": "Treehouse",
+      "icon": "🌳",
+      "xMin": 540,
+      "xMax": 680,
+      "side": "bottom"
+    },
+    "loss": {
+      "min": 0,
+      "max": 15
+    }
+  },
+  "beam": {
+    "minImpact": 80,
+    "maxImpact": 150,
+    "defaultImpact": 120,
+    "minEnergy": 60,
+    "maxEnergy": 200,
+    "defaultEnergy": 100
+  },
+  "par": 2,
+  "winNote": "Whisper-thin carbon mud was no match for your Happy Electron!"
+}

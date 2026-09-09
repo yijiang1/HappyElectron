@@ -1,0 +1,50 @@
+{
+  "id": "w4-02",
+  "world": 4,
+  "worldName": "4. Mixed Neighborhood",
+  "name": "Find the Hidden Boss",
+  "brief": "Two light decoys and one heavy proton. Slingshot around the heavy one into Treehouse!",
+  "goalText": "Curve past the heavy boss into Treehouse (x: 260–420)",
+  "atoms": [
+    {
+      "x": 380,
+      "y": 270,
+      "Z": 6,
+      "cloud": false,
+      "label": "🙂 Decoy 1"
+    },
+    {
+      "x": 480,
+      "y": 270,
+      "Z": 79,
+      "cloud": false,
+      "label": "😠 Boss"
+    },
+    {
+      "x": 580,
+      "y": 270,
+      "Z": 6,
+      "cloud": false,
+      "label": "🙂 Decoy 2"
+    }
+  ],
+  "goal": {
+    "targetArea": {
+      "name": "Treehouse",
+      "icon": "🌳",
+      "xMin": 260,
+      "xMax": 420,
+      "side": "bottom"
+    }
+  },
+  "beam": {
+    "minImpact": 40,
+    "maxImpact": 140,
+    "defaultImpact": 60,
+    "minEnergy": 60,
+    "maxEnergy": 250,
+    "defaultEnergy": 100
+  },
+  "par": 4,
+  "winNote": "Spotted the heavy proton immediately and used its massive gravity-like pull!"
+}
