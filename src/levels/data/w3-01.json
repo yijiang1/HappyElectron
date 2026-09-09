@@ -1,27 +1,21 @@
 {
   "id": "w3-01",
   "world": 3,
-  "worldName": "3. Mud Swamp",
-  "name": "The Mud Toll",
-  "brief": "The swamp drains energy — skim the mud zone to pay 10–40 eV toll and reach Home!",
-  "goalText": "Land in Home (x: 420–540) with 10–40 eV mud toll",
+  "worldName": "3. Energy Loss",
+  "name": "The Inelastic Toll",
+  "brief": "The electron cloud drains energy. Stay in BF while losing 10–40 eV.",
+  "goalText": "Exit through BF at 0–10° with 10–40 eV loss",
   "atoms": [
     {
       "x": 480,
       "y": 270,
       "Z": 79,
       "cloud": true,
-      "label": "💧 Muddy Proton"
+      "label": "Au + electron cloud"
     }
   ],
   "goal": {
-    "targetArea": {
-      "name": "Home",
-      "icon": "🏠",
-      "xMin": 420,
-      "xMax": 540,
-      "side": "bottom"
-    },
+    "angle": { "min": 0, "max": 10 },
     "loss": {
       "min": 10,
       "max": 40
@@ -36,5 +30,5 @@
     "defaultEnergy": 140
   },
   "par": 4,
-  "winNote": "Paid the exact toll without getting stuck in the mud!"
+  "winNote": "Inelastic scattering changed the energy while the exit angle stayed small."
 }

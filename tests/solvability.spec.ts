@@ -3,6 +3,7 @@ import { simulateShot } from '../src/engine/integrate';
 import { Scene } from '../src/engine/types';
 import { WORLD_WIDTH, WORLD_HEIGHT } from '../src/engine/constants';
 import { LEVELS } from '../src/levels';
+import { findLevelSolution } from '../src/engine/solution';
 
 describe('Level Solvability Suite', () => {
   for (const level of LEVELS) {
@@ -40,13 +41,25 @@ describe('Level Solvability Suite', () => {
       expect(
         winningCells,
         `Level ${level.id} (${level.name}) has too few winning parameter combinations (${winningCells})`
-      ).toBeGreaterThanOrEqual(4);
+      ).toBeGreaterThanOrEqual(40);
 
       // Assert solutions are not a single-pm fluke: multiple impact parameters work
       expect(
         winningImpacts.size,
         `Level ${level.id} requires single-pm precision`
-      ).toBeGreaterThanOrEqual(2);
+      ).toBeGreaterThanOrEqual(3);
     });
   }
+
+  it('provides a replayable in-bounds solution hint for every level', () => {
+    for (const level of LEVELS) {
+      const solution = findLevelSolution(level);
+      expect(solution, `Missing hint for ${level.id}`).not.toBeNull();
+      expect(solution!.result.marker?.hit, `Hint misses for ${level.id}`).toBe(true);
+      expect(solution!.energyKeV).toBeGreaterThanOrEqual(level.beam?.minEnergy ?? 20);
+      expect(solution!.energyKeV).toBeLessThanOrEqual(level.beam?.maxEnergy ?? 300);
+      expect(solution!.impactPm).toBeGreaterThanOrEqual(level.beam?.minImpact ?? -150);
+      expect(solution!.impactPm).toBeLessThanOrEqual(level.beam?.maxImpact ?? 150);
+    }
+  });
 });

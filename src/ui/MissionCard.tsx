@@ -137,33 +137,33 @@ export const MissionCard: React.FC = () => {
             🪂 SAFE LANDING TARGET
           </span>
           <span style={{ fontSize: 11.5, fontWeight: 700, color: '#1B5E20', background: '#C8E6C9', padding: '1px 6px', borderRadius: 4 }}>
-            Par: {currentLvl.par} drops
+            Par: {currentLvl.par} shots
           </span>
         </div>
 
-        {/* Physical Safe Landing Bar Objective */}
+        {/* Angular detector objective */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: '#1E232A' }}>
-          <span style={{ fontSize: 16 }}>{currentLvl.goal.targetArea.icon}</span>
+          <span style={{ fontSize: 16 }}>◎</span>
           <span>
-            <strong>Touchdown on Safe Landing Bar ({currentLvl.goal.targetArea.name}):</strong>{' '}
+            <strong>Detector angle:</strong>{' '}
             <span style={{ background: '#C8E6C9', color: '#1B5E20', padding: '1px 6px', borderRadius: 4, fontWeight: 800 }}>
-              x: {currentLvl.goal.targetArea.xMin} – {currentLvl.goal.targetArea.xMax}
+              |θ| {currentLvl.goal.angle.min} – {currentLvl.goal.angle.max}°
             </span>
           </span>
         </div>
 
-        {/* Parachute Drop Slot Restriction */}
+        {/* Impact-parameter restriction */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: '#333' }}>
           <span>🪂</span>
           <span>
-            <strong>Parachute Drop Slot:</strong>{' '}
+            <strong>Impact parameter:</strong>{' '}
             <span style={{ background: '#E8F5E9', color: '#2E7D32', padding: '1px 5px', borderRadius: 4, fontWeight: 700 }}>
               {currentLvl.beam?.minImpact ?? -150} to {currentLvl.beam?.maxImpact ?? 150} pm
             </span>
           </span>
         </div>
 
-        {/* Air Drag / Mud Toll Objective (if present) */}
+        {/* Energy-loss objective (if present) */}
         {currentLvl.goal.loss && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: '#1E232A' }}>
             <span>💧</span>

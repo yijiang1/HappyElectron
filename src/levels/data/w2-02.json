@@ -1,10 +1,10 @@
 {
   "id": "w2-02",
   "world": 2,
-  "worldName": "2. Proton Village",
+  "worldName": "2. Geometry",
   "name": "The Slalom",
-  "brief": "Launch from the right and slalom between alternating protons into Castle!",
-  "goalText": "Slalom past the obstacle course into Castle (x: 200–380)",
+  "brief": "Launch from the right and slalom between alternating nuclei into HAADF.",
+  "goalText": "Exit through HAADF at 25–65°",
   "atoms": [
     {
       "x": 440,
@@ -21,15 +21,7 @@
       "label": "😠 Proton Right"
     }
   ],
-  "goal": {
-    "targetArea": {
-      "name": "Castle",
-      "icon": "🏰",
-      "xMin": 200,
-      "xMax": 380,
-      "side": "bottom"
-    }
-  },
+  "goal": { "angle": { "min": 25, "max": 65 } },
   "beam": {
     "minImpact": 40,
     "maxImpact": 150,
@@ -39,5 +31,5 @@
     "defaultEnergy": 100
   },
   "par": 4,
-  "winNote": "Masterful slalom! Two opposite pulls guided the electron home."
+  "winNote": "Opposing pulls produced a high-angle compound trajectory."
 }

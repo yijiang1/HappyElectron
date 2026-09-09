@@ -1,10 +1,10 @@
 {
   "id": "w3-02",
   "world": 3,
-  "worldName": "3. Mud Swamp",
-  "name": "Double Mud Hazard",
-  "brief": "Two mud pools in the swamp! Skim both to lose 15–50 eV and hit Treehouse.",
-  "goalText": "Land in Treehouse (x: 540–700) with 15–50 eV toll",
+  "worldName": "3. Energy Loss",
+  "name": "Double Cloud",
+  "brief": "Two electron clouds overlap. Reach ADF with 15–50 eV energy loss.",
+  "goalText": "Exit through ADF at 10–25° with 15–50 eV loss",
   "atoms": [
     {
       "x": 440,
@@ -22,13 +22,7 @@
     }
   ],
   "goal": {
-    "targetArea": {
-      "name": "Treehouse",
-      "icon": "🌳",
-      "xMin": 540,
-      "xMax": 700,
-      "side": "bottom"
-    },
+    "angle": { "min": 10, "max": 25 },
     "loss": {
       "min": 15,
       "max": 50
@@ -43,5 +37,5 @@
     "defaultEnergy": 180
   },
   "par": 4,
-  "winNote": "Survived both mud pools with plenty of momentum!"
+  "winNote": "The spectrometer recorded energy transferred across both clouds."
 }

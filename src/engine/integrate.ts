@@ -3,6 +3,8 @@ import {
   WORLD_WIDTH,
   WORLD_HEIGHT,
   CENTER_X,
+  CENTER_Y,
+  DETECTOR_RING_R,
   COULOMB_A,
   SOFT2,
   V0,
@@ -53,6 +55,7 @@ export function simulateShot(
   const pointsX: number[] = shouldRecordTrail ? [px] : [];
   const pointsY: number[] = shouldRecordTrail ? [py] : [];
   const speedsList: number[] = shouldRecordTrail ? [initialSpeed] : [];
+  const lossesList: number[] = shouldRecordTrail ? [0] : [];
 
   const minX = -BOUND_MARGIN;
   const maxX = (scene.bounds?.w ?? WORLD_WIDTH) + BOUND_MARGIN;
@@ -98,6 +101,7 @@ export function simulateShot(
       pointsX.push(px);
       pointsY.push(py);
       speedsList.push(Math.sqrt(vx * vx + vy * vy));
+      lossesList.push(loss);
     }
 
     if (loss >= ABSORB_EV) {
@@ -105,15 +109,30 @@ export function simulateShot(
       break;
     }
 
-    const topExit = steps > 30 && py <= minY;
-    if (px < minX || px > maxX || topExit || py >= maxY) {
+    const prevRingR2 = (prevPx - CENTER_X) ** 2 + (prevPy - CENTER_Y) ** 2;
+    const ringR2 = (px - CENTER_X) ** 2 + (py - CENTER_Y) ** 2;
+    const crossedDetector = steps > 1 && prevRingR2 < DETECTOR_RING_R ** 2 && ringR2 >= DETECTOR_RING_R ** 2;
+    const escapedBounds = px < minX || px > maxX || py < minY || py > maxY;
+    if (crossedDetector || escapedBounds) {
       outcome = 'exited';
-      // Boundary clip to exact edge so exit points match visible canvas exactly
-      if (py >= maxY && py > prevPy) {
+      if (crossedDetector) {
+        // Intersect the final integration segment with the canonical detector circle.
+        const sx = px - prevPx;
+        const sy = py - prevPy;
+        const ox = prevPx - CENTER_X;
+        const oy = prevPy - CENTER_Y;
+        const qa = sx * sx + sy * sy;
+        const qb = 2 * (ox * sx + oy * sy);
+        const qc = ox * ox + oy * oy - DETECTOR_RING_R * DETECTOR_RING_R;
+        const discriminant = Math.max(0, qb * qb - 4 * qa * qc);
+        const t = Math.max(0, Math.min(1, (-qb + Math.sqrt(discriminant)) / (2 * qa || 1)));
+        px = prevPx + t * sx;
+        py = prevPy + t * sy;
+      } else if (py >= maxY && py > prevPy) {
         const t = (maxY - prevPy) / (py - prevPy);
         px = prevPx + t * (px - prevPx);
         py = maxY;
-      } else if (topExit && py < prevPy) {
+      } else if (py <= minY && py < prevPy) {
         const t = (minY - prevPy) / (py - prevPy);
         px = prevPx + t * (px - prevPx);
         py = minY;
@@ -126,12 +145,18 @@ export function simulateShot(
         py = prevPy + t * (py - prevPy);
         px = minX;
       }
+      // The interval recorder ran before termination was known. Remove its
+      // un-clipped sample so the visible trail never overshoots the detector.
+      if (shouldRecordTrail && steps % RECORD_INTERVAL === 0) {
+        pointsX.pop(); pointsY.pop(); speedsList.pop(); lossesList.pop();
+      }
       break;
     }
   }
 
   let trail = new Float32Array(0);
   let speeds = new Float32Array(0);
+  let losses = new Float32Array(0);
 
   if (shouldRecordTrail) {
     // Ensure last point is recorded
@@ -139,38 +164,46 @@ export function simulateShot(
       pointsX.push(px);
       pointsY.push(py);
       speedsList.push(Math.hypot(vx, vy));
+      lossesList.push(loss);
     }
 
     let finalPointsX = pointsX;
     let finalPointsY = pointsY;
     let finalSpeeds = speedsList;
+    let finalLosses = lossesList;
 
     if (pointsX.length > 2000) {
       const stride = Math.ceil(pointsX.length / 1800);
       const decimatedX: number[] = [];
       const decimatedY: number[] = [];
       const decimatedS: number[] = [];
+      const decimatedL: number[] = [];
       for (let i = 0; i < pointsX.length; i += stride) {
         decimatedX.push(pointsX[i]);
         decimatedY.push(pointsY[i]);
         decimatedS.push(speedsList[i]);
+        decimatedL.push(lossesList[i]);
       }
       if (decimatedX[decimatedX.length - 1] !== px) {
         decimatedX.push(px);
         decimatedY.push(py);
         decimatedS.push(Math.hypot(vx, vy));
+        decimatedL.push(loss);
       }
       finalPointsX = decimatedX;
       finalPointsY = decimatedY;
       finalSpeeds = decimatedS;
+      finalLosses = decimatedL;
     }
 
     trail = new Float32Array(finalPointsX.length * 2);
     speeds = new Float32Array(finalSpeeds.length);
+    losses = new Float32Array(finalLosses.length);
     for (let i = 0; i < finalPointsX.length; i++) {
       trail[i * 2] = finalPointsX[i];
       trail[i * 2 + 1] = finalPointsY[i];
       speeds[i] = finalSpeeds[i];
+      losses[i] = finalLosses[i];
     }
   }
 
@@ -181,13 +214,16 @@ export function simulateShot(
   let exitAbsAngleDeg: number | null = null;
 
   if (outcome === 'exited') {
-    // In vertical column, deflection angle relative to downward axis (0, 1)
-    const cosTheta = Math.max(-1, Math.min(1, vy / (finalSpeed || 1e-6)));
-    exitAbsAngleDeg = (Math.acos(cosTheta) * 180) / Math.PI;
-    exitAngleDeg = (vx >= 0 ? 1 : -1) * exitAbsAngleDeg;
+    // The angular detector's physical hit position is authoritative. Measuring
+    // from the downward beam axis guarantees that classification and drawing
+    // describe the same geometry.
+    const radialX = px - CENTER_X;
+    const radialY = py - CENTER_Y;
+    exitAbsAngleDeg = Math.atan2(Math.abs(radialX), radialY) * 180 / Math.PI;
+    exitAngleDeg = Math.sign(radialX || vx || 1) * exitAbsAngleDeg;
   }
 
-  const evaluation = evaluateGoal(outcome, px, py, loss, goal);
+  const evaluation = evaluateGoal(outcome, exitAbsAngleDeg, loss, goal);
   const marker = computeExitMarker(
     outcome,
     px,
@@ -205,6 +241,7 @@ export function simulateShot(
   return {
     trail,
     speeds,
+    losses,
     exitAngleDeg,
     exitAbsAngleDeg,
     lossEV: loss,

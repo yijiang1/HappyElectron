@@ -15,8 +15,6 @@ interface TrailCanvasProps {
     energyKeV: number;
     impactPm: number;
     angleDeg: number;
-    targetName: string;
-    targetIcon: string;
   } | null;
   showSolutionGuide?: boolean;
 }

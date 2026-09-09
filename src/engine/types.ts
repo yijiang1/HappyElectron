@@ -26,21 +26,15 @@ export interface BeamParams {
 export type Outcome = 'exited' | 'absorbed' | 'trapped';
 
 export interface DetectorBand {
+  id: string;
   a0: number;
   a1: number;
   label: string;
-}
-
-export interface TargetArea {
-  name: string;      // e.g. "Home", "Treehouse", "Castle", "Boomerang"
-  icon: string;      // e.g. "🏠", "🌳", "🏰", "🪃"
-  xMin: number;      // Left X boundary (e.g. 440)
-  xMax: number;      // Right X boundary (e.g. 520)
-  side?: 'bottom' | 'top' | 'left' | 'right';
+  color: string;
 }
 
 export interface Goal {
-  targetArea: TargetArea;
+  angle: { min: number; max: number };
   loss?: { min: number; max: number };
 }
 
@@ -67,12 +61,13 @@ export interface ExitMarker {
 export interface ShotResult {
   trail: Float32Array;          // Interleaved [x0, y0, x1, y1, ...]
   speeds: Float32Array;         // Speed at each recorded point (for audio synthesis)
-  exitAngleDeg: number | null;  // Signed exit angle in degrees (-180 to 180)
+  losses: Float32Array;         // Cumulative loss at each recorded point
+  exitAngleDeg: number | null;  // Signed detector angle in degrees (-180 to 180)
   exitAbsAngleDeg: number | null;// |exitAngleDeg| (0 to 180)
   lossEV: number;               // Accumulated energy loss in eV
   outcome: Outcome;
   flightTime: number;           // Total sim seconds elapsed
-  band: string;                 // Target zone name e.g. "Home", "Treehouse", "Castle", "Boomerang", "gap", "absorbed"
+  band: string;                 // Detector band id, e.g. BF, ADF, HAADF, BSD, gap
   evaluation?: ShotEvaluation;
   marker: ExitMarker | null;
   finalVx: number;

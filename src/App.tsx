@@ -9,7 +9,7 @@ export const App: React.FC = () => {
   const { state } = useGame();
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: '#E8F4FD' }}>
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: '#C9C1B2' }}>
       <Header />
       <main style={{ padding: '10px 18px', maxWidth: 1280, margin: '0 auto', width: '100%' }}>
         {state.activePage === 'play' && <Play />}
@@ -26,7 +26,7 @@ export const App: React.FC = () => {
           borderTop: '1px solid #B8D4EC',
         }}
       >
-        Happy Electron · Parachute Coulomb Physics · Guide the Electron to the Safe Landing Bar!
+        Cross Section · Deterministic Coulomb trajectories · Angular detector geometry
       </footer>
     </div>
   );

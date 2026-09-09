@@ -25,7 +25,10 @@ export class TrajectoryPlayback {
         this.result.speeds.length > 0
           ? this.result.speeds[this.result.speeds.length - 1]
           : this.result.finalSpeed;
-      this.options.onFrame(totalPoints, this.result.lossEV, finalSpeed);
+      const finalLoss = this.result.losses.length > 0
+        ? this.result.losses[this.result.losses.length - 1]
+        : this.result.lossEV;
+      this.options.onFrame(totalPoints, finalLoss, finalSpeed);
       this.options.onComplete();
       return;
     }
@@ -49,8 +52,10 @@ export class TrajectoryPlayback {
         Math.min(totalPoints, Math.floor(progress * totalPoints))
       );
 
-      // Approximate loss accrued up to this progress
-      const currentLoss = this.result.lossEV * progress;
+      const currentLoss =
+        this.result.losses && pointIndex - 1 < this.result.losses.length
+          ? this.result.losses[pointIndex - 1]
+          : this.result.lossEV;
       const currentSpeed =
         this.result.speeds && pointIndex - 1 < this.result.speeds.length
           ? this.result.speeds[pointIndex - 1]

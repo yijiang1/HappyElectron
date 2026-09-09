@@ -90,10 +90,10 @@ class SoundEngine {
     if (!this.ctx || !this.masterGain) return;
 
     const chordMap: Record<string, number[]> = {
-      Home: [523.25, 659.25, 783.99],       // C5 Major
-      Treehouse: [587.33, 739.99, 880.0],   // D5 Major
-      Castle: [659.25, 830.61, 987.77],     // E5 Major
-      Boomerang: [1046.5, 1318.5, 1567.98], // C6 Major
+      BF: [523.25, 659.25, 783.99],
+      ADF: [587.33, 739.99, 880.0],
+      HAADF: [659.25, 830.61, 987.77],
+      BSD: [1046.5, 1318.5, 1567.98],
       gap: [349.23, 440.0],
     };
 

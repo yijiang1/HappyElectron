@@ -50,7 +50,7 @@ export const BeamControls: React.FC = () => {
       <div>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 }}>
           <span style={{ fontSize: 13, fontWeight: 700, color: '#1A3A5C' }}>
-            ⚡ DROP POWER
+            ⚡ BEAM ENERGY
           </span>
           <span
             style={{
@@ -85,7 +85,7 @@ export const BeamControls: React.FC = () => {
       <div>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 }}>
           <span style={{ fontSize: 13, fontWeight: 700, color: '#1A3A5C' }}>
-            🎯 DROP POSITION (PARACHUTE RELEASE)
+            🎯 IMPACT PARAMETER
           </span>
           <span
             style={{
@@ -148,7 +148,7 @@ export const BeamControls: React.FC = () => {
           </button>
         </div>
         <div style={{ fontSize: 11.5, color: '#3A6A9A', marginTop: 2 }}>
-          Parachute Drop Slot: {minImpact} to {maxImpact} pm. Drag drop rig or use slider!
+          Impact range: {minImpact} to {maxImpact} pm. Drag the source or use the slider.
         </div>
       </div>
     </div>

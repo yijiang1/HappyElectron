@@ -1,27 +1,21 @@
 {
   "id": "w4-03",
   "world": 4,
-  "worldName": "4. Mixed Neighborhood",
-  "name": "Featherweight Mud",
-  "brief": "Light proton with whisper-thin mud. Skim into Treehouse with under 15 eV loss!",
-  "goalText": "Land in Treehouse (x: 540–680) with under 15 eV toll",
+  "worldName": "4. Materials",
+  "name": "Carbon Support",
+  "brief": "A light carbon nucleus barely changes a wide off-axis beam. Reach HAADF with low loss.",
+  "goalText": "Exit through HAADF at 25–65° with under 15 eV loss",
   "atoms": [
     {
       "x": 480,
       "y": 270,
       "Z": 6,
       "cloud": true,
-      "label": "🙂 Light Muddy"
+      "label": "C support · Z=6"
     }
   ],
   "goal": {
-    "targetArea": {
-      "name": "Treehouse",
-      "icon": "🌳",
-      "xMin": 540,
-      "xMax": 680,
-      "side": "bottom"
-    },
+    "angle": { "min": 25, "max": 65 },
     "loss": {
       "min": 0,
       "max": 15
@@ -36,5 +30,5 @@
     "defaultEnergy": 100
   },
   "par": 2,
-  "winNote": "Whisper-thin carbon mud was no match for your Happy Electron!"
+  "winNote": "The carbon support contributed little energy loss compared with a heavy specimen."
 }

@@ -1,27 +1,21 @@
 {
   "id": "w1-02",
   "world": 1,
-  "worldName": "1. First Flight",
-  "name": "Treehouse Crossing",
-  "brief": "Swoop closer to the Big Proton to bend across into the Treehouse!",
-  "goalText": "Curve across into the Treehouse target (x: 540–720)",
+  "worldName": "1. Deflection",
+  "name": "Into ADF",
+  "brief": "Pass closer to the gold nucleus to reach the annular dark-field detector.",
+  "goalText": "Exit through ADF at 10–25°",
   "atoms": [
     {
       "x": 480,
       "y": 270,
       "Z": 79,
       "cloud": false,
-      "label": "😠 Big Proton"
+      "label": "Au · Z=79"
     }
   ],
   "goal": {
-    "targetArea": {
-      "name": "Treehouse",
-      "icon": "🌳",
-      "xMin": 540,
-      "xMax": 720,
-      "side": "bottom"
-    }
+    "angle": { "min": 10, "max": 25 }
   },
   "beam": {
     "minImpact": -150,
@@ -32,5 +26,5 @@
     "defaultEnergy": 100
   },
   "par": 3,
-  "winNote": "Great slingshot! Close aim produced a sharp, beautiful curve into the Treehouse."
+  "winNote": "ADF captured the moderately scattered electron."
 }

@@ -3,7 +3,7 @@
   "world": 0,
   "worldName": "Playground",
   "name": "Proton Playground",
-  "brief": "Drag grumpy protons anywhere, build mud zones, and experiment freely!",
+  "brief": "Place nuclei and electron clouds, then experiment with scattering freely.",
   "goalText": "Free play sandbox",
   "atoms": [
     {
@@ -15,13 +15,7 @@
     }
   ],
   "goal": {
-    "targetArea": {
-      "name": "Home",
-      "icon": "🏠",
-      "xMin": 400,
-      "xMax": 560,
-      "side": "bottom"
-    }
+    "angle": { "min": 0, "max": 10 }
   },
   "beam": {
     "minImpact": -150,

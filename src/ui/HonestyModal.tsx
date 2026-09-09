@@ -93,16 +93,16 @@ export const HonestyModal: React.FC<HonestyModalProps> = ({ onClose }) => {
           <div style={{ marginBottom: 14, display: 'flex', gap: 10, alignItems: 'flex-start' }}>
             <CheckCircle size={18} color="#2E7D32" style={{ flexShrink: 0, marginTop: 2 }} />
             <div>
-              <strong style={{ color: '#0D47A1' }}>Bethe Inelastic Energy Loss (Mud Clouds)</strong>
-              <div>The mud clouds around protons represent atomic electron shells. Skimming through the cloud drains energy at rate dE/dx ∝ ρ(r)/v² (Bethe formula). Faster electrons zoom through with less drag!</div>
+              <strong style={{ color: '#0D47A1' }}>Bethe-like Inelastic Energy Loss</strong>
+              <div>The blue haze represents atomic electron shells. Passing through it drains energy at rate dE/dx ∝ ρ(r)/v². Faster electrons lose less energy per unit distance.</div>
             </div>
           </div>
 
           <div style={{ marginBottom: 14, display: 'flex', gap: 10, alignItems: 'flex-start' }}>
             <CheckCircle size={18} color="#2E7D32" style={{ flexShrink: 0, marginTop: 2 }} />
             <div>
-              <strong style={{ color: '#0D47A1' }}>Real-World Target Zones</strong>
-              <div>The target zones map to real detector geometries: 🏠 Home (0–10°), 🌳 Treehouse (10–25°), 🏰 Castle (25–65°), and 🪃 Boomerang (120–180° backscatter).</div>
+              <strong style={{ color: '#0D47A1' }}>Angular Detector Geometry</strong>
+              <div>The visible ring is the actual goal geometry: BF (0–10°), ADF (10–25°), HAADF (25–65°), a detector gap, and BSD (120–180° backscatter).</div>
             </div>
           </div>
 

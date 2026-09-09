@@ -33,8 +33,14 @@ export const Tune: React.FC = () => {
     setIsSweeping(true);
 
     // Canvas size
-    const energySteps = 57; // 20 to 300 step 5
-    const impactSteps = 101; // -150 to 150 step 3
+    const minEnergy = currentLvl.beam?.minEnergy ?? 20;
+    const maxEnergy = currentLvl.beam?.maxEnergy ?? 300;
+    const energyStep = currentLvl.beam?.energyStep ?? 5;
+    const minImpact = currentLvl.beam?.minImpact ?? -150;
+    const maxImpact = currentLvl.beam?.maxImpact ?? 150;
+    const impactStep = Math.max(1, currentLvl.beam?.impactStep ?? 1);
+    const energySteps = Math.floor((maxEnergy - minEnergy) / energyStep) + 1;
+    const impactSteps = Math.floor((maxImpact - minImpact) / impactStep) + 1;
     const width = 570;
     const height = 303;
     canvas.width = width;
@@ -56,10 +62,10 @@ export const Tune: React.FC = () => {
 
     // Headless sweep
     for (let ei = 0; ei < energySteps; ei++) {
-      const energyKeV = 20 + ei * 5;
+      const energyKeV = minEnergy + ei * energyStep;
       for (let bi = 0; bi < impactSteps; bi++) {
-        const impactPm = -150 + bi * 3;
-        const res = simulateShot(scene, { energyKeV, impactPm }, customGoal);
+        const impactPm = minImpact + bi * impactStep;
+        const res = simulateShot(scene, { energyKeV, impactPm }, customGoal, { recordTrail: false });
 
         const isHit = res.marker?.hit ?? false;
         const isAbsorbed = res.outcome === 'absorbed';
@@ -74,10 +80,8 @@ export const Tune: React.FC = () => {
           color = '#2E7D32'; // Win (Both Target Area & Loss match)
         } else {
           // Check if target only or loss only
-          const targetMatch =
-            res.marker !== null &&
-            res.marker.x >= customGoal.targetArea.xMin - 1e-4 &&
-            res.marker.x <= customGoal.targetArea.xMax + 1e-4;
+          const angle = res.exitAbsAngleDeg ?? Number.NaN;
+          const targetMatch = angle >= customGoal.angle.min - 1e-4 && angle <= customGoal.angle.max + 1e-4;
 
           const lossMatch = customGoal.loss
             ? res.lossEV >= customGoal.loss.min - 1e-4 && res.lossEV <= customGoal.loss.max + 1e-4
@@ -228,9 +232,9 @@ export const Tune: React.FC = () => {
 
           {/* Axes labels & legend */}
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: '#3A6A9A' }}>
-            <span>← 20 keV (slow / high deflection)</span>
+            <span>← {currentLvl.beam?.minEnergy ?? 20} keV</span>
             <span>LAUNCH POWER AXIS →</span>
-            <span>300 keV (fast / low deflection) →</span>
+            <span>{currentLvl.beam?.maxEnergy ?? 300} keV →</span>
           </div>
 
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', fontSize: 11.5, marginTop: 4 }}>
@@ -245,7 +249,7 @@ export const Tune: React.FC = () => {
             {customGoal.loss && (
               <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                 <div style={{ width: 12, height: 12, background: '#0288D1', borderRadius: 2 }} />
-                <span style={{ color: '#1A3A5C' }}>Mud Loss Match Only</span>
+                <span style={{ color: '#1A3A5C' }}>Energy-Loss Match Only</span>
               </div>
             )}
             <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
@@ -271,46 +275,46 @@ export const Tune: React.FC = () => {
             INTERACTIVE GOAL WINDOW TUNER
           </div>
 
-          {/* Target Area Window */}
+          {/* Detector angle window */}
           <div style={{ background: '#D2E8F8', padding: 10, borderRadius: 6 }}>
             <div style={{ fontWeight: 700, fontSize: 12.5, marginBottom: 6, color: '#1A3A5C' }}>
-              Target Area X-Window ({customGoal.targetArea.icon} {customGoal.targetArea.name}): [{customGoal.targetArea.xMin} px, {customGoal.targetArea.xMax} px]
+              Detector |θ| Window: [{customGoal.angle.min}°, {customGoal.angle.max}°]
             </div>
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 4, color: '#1A3A5C' }}>
               <span style={{ fontSize: 11, width: 45 }}>Min:</span>
               <input
                 type="range"
                 min={0}
-                max={900}
-                step={10}
-                value={customGoal.targetArea.xMin}
+                max={180}
+                step={1}
+                value={customGoal.angle.min}
                 onChange={(e) =>
                   setCustomGoal((prev) => ({
                     ...prev,
-                    targetArea: { ...prev.targetArea, xMin: Number(e.target.value) },
+                    angle: { ...prev.angle, min: Number(e.target.value) },
                   }))
                 }
                 style={{ flex: 1, accentColor: '#1565C0' }}
               />
-              <span style={{ fontSize: 11, width: 40 }}>{customGoal.targetArea.xMin} px</span>
+              <span style={{ fontSize: 11, width: 40 }}>{customGoal.angle.min}°</span>
             </div>
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', color: '#1A3A5C' }}>
               <span style={{ fontSize: 11, width: 45 }}>Max:</span>
               <input
                 type="range"
-                min={50}
-                max={960}
-                step={10}
-                value={customGoal.targetArea.xMax}
+                min={0}
+                max={180}
+                step={1}
+                value={customGoal.angle.max}
                 onChange={(e) =>
                   setCustomGoal((prev) => ({
                     ...prev,
-                    targetArea: { ...prev.targetArea, xMax: Number(e.target.value) },
+                    angle: { ...prev.angle, max: Number(e.target.value) },
                   }))
                 }
                 style={{ flex: 1, accentColor: '#1565C0' }}
               />
-              <span style={{ fontSize: 11, width: 40 }}>{customGoal.targetArea.xMax} px</span>
+              <span style={{ fontSize: 11, width: 40 }}>{customGoal.angle.max}°</span>
             </div>
           </div>
 
@@ -318,7 +322,7 @@ export const Tune: React.FC = () => {
           {customGoal.loss ? (
             <div style={{ background: '#D2E8F8', padding: 10, borderRadius: 6 }}>
               <div style={{ fontWeight: 700, fontSize: 12.5, marginBottom: 6, color: '#1A3A5C' }}>
-                Mud Toll Window ($\Delta E$): [{customGoal.loss.min} eV, {customGoal.loss.max} eV]
+                Energy-Loss Window (ΔE): [{customGoal.loss.min} eV, {customGoal.loss.max} eV]
               </div>
               <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 4, color: '#1A3A5C' }}>
                 <span style={{ fontSize: 11, width: 45 }}>Min:</span>
@@ -374,7 +378,7 @@ export const Tune: React.FC = () => {
                 fontWeight: 600,
               }}
             >
-              + Add Mud Toll Requirement
+              + Add Energy-Loss Requirement
             </button>
           )}
 
@@ -396,7 +400,7 @@ export const Tune: React.FC = () => {
                 {((sweepStats.hitCells / sweepStats.totalCells) * 100).toFixed(1)}% of grid)
               </div>
               <div>Angle Hits: {sweepStats.angleOnlyCells} cells</div>
-              <div>Mud Loss Hits: {sweepStats.lossOnlyCells} cells</div>
+              <div>Energy-Loss Hits: {sweepStats.lossOnlyCells} cells</div>
               <div>Absorbed: {sweepStats.absorbedCells} cells</div>
             </div>
           )}

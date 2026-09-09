@@ -15,21 +15,16 @@ export const AtomSchema = z.object({
   label: z.string().optional(),
 });
 
-export const TargetAreaSchema = z.object({
-  name: z.string(),
-  icon: z.string().default('🏠'),
-  xMin: z.number(),
-  xMax: z.number(),
-  side: z.enum(['bottom', 'top', 'left', 'right']).default('bottom'),
-});
-
 export const GoalSchema = z.object({
-  targetArea: TargetAreaSchema,
+  angle: z.object({
+    min: z.number().min(0).max(180),
+    max: z.number().min(0).max(180),
+  }).refine((window) => window.min <= window.max, 'angle.min must be <= angle.max'),
   loss: z
     .object({
       min: z.number(),
       max: z.number(),
-    })
+    }).refine((window) => window.min <= window.max, 'loss.min must be <= loss.max')
     .optional(),
 });
 

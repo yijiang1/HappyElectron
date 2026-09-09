@@ -1,10 +1,10 @@
 {
   "id": "w4-01",
   "world": 4,
-  "worldName": "4. Mixed Neighborhood",
+  "worldName": "4. Materials",
   "name": "Little & Big Proton",
-  "brief": "A light proton (Z=6) and a heavy proton (Z=79). Use both to reach Treehouse!",
-  "goalText": "Curve past both protons into Treehouse (x: 560–700)",
+  "brief": "Compare a light carbon nucleus (Z=6) with heavy gold (Z=79). Reach ADF.",
+  "goalText": "Exit through ADF at 10–25°",
   "atoms": [
     {
       "x": 420,
@@ -21,15 +21,7 @@
       "label": "😠 Big Proton"
     }
   ],
-  "goal": {
-    "targetArea": {
-      "name": "Treehouse",
-      "icon": "🌳",
-      "xMin": 560,
-      "xMax": 700,
-      "side": "bottom"
-    }
-  },
+  "goal": { "angle": { "min": 10, "max": 25 } },
   "beam": {
     "minImpact": -140,
     "maxImpact": 20,
@@ -39,5 +31,5 @@
     "defaultEnergy": 100
   },
   "par": 3,
-  "winNote": "Little proton barely nudged you, but the Big Proton finished the curve!"
+  "winNote": "The heavy gold nucleus dominated the deflection: the basis of Z-contrast."
 }

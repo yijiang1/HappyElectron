@@ -29,7 +29,7 @@ export const ShotLogModal: React.FC<ShotLogModalProps> = ({ onClose }) => {
       'Power_keV',
       'AimOffset_pm',
       'ScatterAngle_deg',
-      'MudToll_eV',
+      'EnergyLoss_eV',
       'TargetZone',
       'Outcome',
       'HitTarget',
@@ -169,7 +169,7 @@ export const ShotLogModal: React.FC<ShotLogModalProps> = ({ onClose }) => {
                   <th style={{ padding: '6px 8px', color: '#0D47A1' }}>Power (keV)</th>
                   <th style={{ padding: '6px 8px', color: '#0D47A1' }}>Aim Offset (pm)</th>
                   <th style={{ padding: '6px 8px', color: '#0D47A1' }}>Scatter θ (°)</th>
-                  <th style={{ padding: '6px 8px', color: '#0D47A1' }}>Mud Toll (eV)</th>
+                  <th style={{ padding: '6px 8px', color: '#0D47A1' }}>Energy Loss (eV)</th>
                   <th style={{ padding: '6px 8px', color: '#0D47A1' }}>Zone</th>
                   <th style={{ padding: '6px 8px', color: '#0D47A1' }}>Outcome</th>
                 </tr>

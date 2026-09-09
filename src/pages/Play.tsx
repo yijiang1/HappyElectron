@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { useGame } from '../game/store';
 import { LEVELS } from '../levels';
 import { simulateShot } from '../engine/integrate';
-import { Scene, BeamParams } from '../engine/types';
+import { Scene, BeamParams, ExitMarker } from '../engine/types';
 import { WORLD_WIDTH, WORLD_HEIGHT } from '../engine/constants';
 import { SceneCanvas } from '../render/SceneCanvas';
 import { TrailCanvas } from '../render/TrailCanvas';
@@ -22,6 +22,7 @@ export const Play: React.FC = () => {
   const [activePointCount, setActivePointCount] = useState<number>(0);
   const [currentLoss, setCurrentLoss] = useState<number>(0);
   const [isFinished, setIsFinished] = useState<boolean>(false);
+  const [activeMarker, setActiveMarker] = useState<ExitMarker | null>(null);
 
   // Compute solution for the current level
   const solution = useMemo(() => findLevelSolution(currentLvl), [currentLvl]);
@@ -41,8 +42,6 @@ export const Play: React.FC = () => {
       energyKeV: solution.energyKeV,
       impactPm: solution.impactPm,
       angleDeg: solution.result.exitAbsAngleDeg || 0,
-      targetName: currentLvl.goal.targetArea.name,
-      targetIcon: currentLvl.goal.targetArea.icon,
     };
   }, [solution, currentLvl]);
 
@@ -165,6 +164,7 @@ export const Play: React.FC = () => {
     setActivePointCount(0);
     setCurrentLoss(0);
     setIsFinished(false);
+    setActiveMarker(null);
   }, [state.currentLevelId]);
 
   const handleFire = useCallback(() => {
@@ -188,6 +188,7 @@ export const Play: React.FC = () => {
     setActivePointCount(1);
     setCurrentLoss(0);
     setIsFinished(false);
+    setActiveMarker(shotResult.marker);
 
     // Audio start
     sound.startFlight(shotResult.initialSpeed);
@@ -275,7 +276,7 @@ export const Play: React.FC = () => {
       {/* 1. Level Navigation & Progress Header */}
       <LevelNavBar />
 
-      {/* 2. Cockpit Layout: Game Arena (Left) + Parachute Control Deck (Right) */}
+      {/* 2. Microscope layout: chamber (left) + beam console (right) */}
       <div
         style={{
           display: 'grid',
@@ -320,7 +321,7 @@ export const Play: React.FC = () => {
             activeTrail={activeTrail}
             activePointCount={activePointCount}
             currentLoss={currentLoss}
-            marker={state.activeResult?.marker || null}
+            marker={activeMarker}
             isFinished={isFinished}
             solutionTrail={solution?.result.trail}
             solutionInfo={solutionInfo}
@@ -328,7 +329,7 @@ export const Play: React.FC = () => {
           />
         </div>
 
-        {/* Right Cockpit: Launch Button, Sliders, Solution Guide & Flight Terminal */}
+        {/* Right console: launch controls, solution guide, and detector readout */}
         <ControlDeck
           onFire={handleFire}
           currentLiveLoss={currentLoss}

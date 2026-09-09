@@ -1,10 +1,10 @@
 {
   "id": "w2-01",
   "world": 2,
-  "worldName": "2. Proton Village",
+  "worldName": "2. Geometry",
   "name": "Twin Protons",
-  "brief": "Two grumpy protons in the village. Navigate past both into the Treehouse!",
-  "goalText": "Weave past the twin protons into Treehouse (x: 540–700)",
+  "brief": "Two heavy nuclei bend the probe in sequence. Navigate their combined field into ADF.",
+  "goalText": "Exit through ADF at 10–25°",
   "atoms": [
     {
       "x": 430,
@@ -21,15 +21,7 @@
       "label": "😠 Proton 2"
     }
   ],
-  "goal": {
-    "targetArea": {
-      "name": "Treehouse",
-      "icon": "🌳",
-      "xMin": 540,
-      "xMax": 700,
-      "side": "bottom"
-    }
-  },
+  "goal": { "angle": { "min": 10, "max": 25 } },
   "beam": {
     "minImpact": -150,
     "maxImpact": -60,
@@ -39,5 +31,5 @@
     "defaultEnergy": 100
   },
   "par": 3,
-  "winNote": "Navigated the double pull like a pro!"
+  "winNote": "The two Coulomb fields added together to set the final scattering angle."
 }

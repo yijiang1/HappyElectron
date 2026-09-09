@@ -44,7 +44,7 @@ export const Header: React.FC = () => {
           flexWrap: 'wrap',
           gap: 12,
           borderBottom: '1px solid #90CAF9',
-          background: '#DDEEFF',
+          background: '#D8D1C2',
         }}
       >
         {/* Title and Tagline */}
@@ -58,7 +58,7 @@ export const Header: React.FC = () => {
               fontFamily: "'Courier New', Courier, monospace",
             }}
           >
-            🪂 HAPPY ELECTRON
+            ⚛ CROSS SECTION
           </div>
           <div
             style={{
@@ -67,7 +67,7 @@ export const Header: React.FC = () => {
               fontWeight: 600,
             }}
           >
-            Parachute Coulomb Physics · Guide the Electron to the Safe Landing Bar!
+            Electron scattering simulator · Aim the beam, read the detector
           </div>
         </div>
 

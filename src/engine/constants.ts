@@ -27,8 +27,9 @@ export const DEFAULT_CLOUD: CloudProfile = {
 };
 
 export const DETECTOR_BANDS: readonly DetectorBand[] = [
-  { a0: 0, a1: 10, label: 'Home' },
-  { a0: 10, a1: 25, label: 'Treehouse' },
-  { a0: 25, a1: 65, label: 'Castle' },
-  { a0: 120, a1: 180, label: 'Boomerang' },
+  { id: 'BF', a0: 0, a1: 10, label: 'BF · Bright Field', color: '#6EE7B7' },
+  { id: 'ADF', a0: 10, a1: 25, label: 'ADF', color: '#38BDF8' },
+  { id: 'HAADF', a0: 25, a1: 65, label: 'HAADF', color: '#FBBF24' },
+  { id: 'GAP', a0: 65, a1: 120, label: 'Detector Gap', color: '#475569' },
+  { id: 'BSD', a0: 120, a1: 180, label: 'BSD · Backscatter', color: '#FB7185' },
 ] as const;

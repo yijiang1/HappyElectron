@@ -224,7 +224,6 @@ export const Sandbox: React.FC = () => {
       >
         <SceneCanvas
           atoms={atoms}
-          goal={{ targetArea: { name: 'Home', icon: '🏠', xMin: 400, xMax: 560, side: 'bottom' } }}
           impactPm={state.impact}
         />
         <TrailCanvas
@@ -367,7 +366,7 @@ export const Sandbox: React.FC = () => {
                       );
                     }}
                   />
-                  Enable Mud Zone
+                  Enable Electron Cloud
                 </label>
               </div>
             </div>
@@ -378,7 +377,7 @@ export const Sandbox: React.FC = () => {
           )}
         </div>
 
-        {/* Parachute Drop Controls */}
+        {/* Beam controls */}
         <BeamControls />
 
         {/* Launch & Result Readout */}
@@ -413,7 +412,7 @@ export const Sandbox: React.FC = () => {
             }}
           >
             <Play size={18} fill="#FFF" />
-            {isFiring ? '🪂 WHEEE! ⚡' : '🪂 DROP ELECTRON!'}
+            {isFiring ? 'ELECTRON IN FLIGHT…' : 'FIRE ELECTRON'}
           </button>
 
           <div
@@ -447,7 +446,7 @@ export const Sandbox: React.FC = () => {
                     &nbsp;→ <span style={{ color: '#FFD700' }}>{activeResult.band}</span>
                   </div>
                   <div>
-                    mud toll:&nbsp;&nbsp;
+                    energy loss:&nbsp;&nbsp;
                     <strong style={{ color: '#FFF' }}>
                       {Math.round(activeResult.lossEV * 10) / 10} eV
                     </strong>

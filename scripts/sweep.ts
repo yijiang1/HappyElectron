@@ -7,14 +7,7 @@ console.log('\n======================================================');
 console.log('  CROSS SECTION — PARAMETER SPACE SWEEP & SOLVABILITY  ');
 console.log('======================================================\n');
 
-const energyRange = { min: 20, max: 300, step: 5 }; // 57 steps
-const impactRange = { min: -150, max: 150, step: 2 }; // 151 steps
-
-const totalGridPoints =
-  Math.floor((energyRange.max - energyRange.min) / energyRange.step + 1) *
-  Math.floor((impactRange.max - impactRange.min) / impactRange.step + 1);
-
-console.log(`Grid resolution: ${totalGridPoints} parameter combinations per level.\n`);
+console.log('Each level is swept only within its player-accessible beam controls.\n');
 
 const results: {
   id: string;
@@ -32,6 +25,19 @@ for (const level of LEVELS) {
   };
 
   let winCount = 0;
+  const energyRange = {
+    min: level.beam?.minEnergy ?? 20,
+    max: level.beam?.maxEnergy ?? 300,
+    step: level.beam?.energyStep ?? 5,
+  };
+  const impactRange = {
+    min: level.beam?.minImpact ?? -150,
+    max: level.beam?.maxImpact ?? 150,
+    step: Math.max(1, level.beam?.impactStep ?? 1),
+  };
+  const totalGridPoints =
+    Math.floor((energyRange.max - energyRange.min) / energyRange.step + 1) *
+    Math.floor((impactRange.max - impactRange.min) / impactRange.step + 1);
   for (let e = energyRange.min; e <= energyRange.max; e += energyRange.step) {
     for (let b = impactRange.min; b <= impactRange.max; b += impactRange.step) {
       const res = simulateShot(
@@ -61,7 +67,7 @@ for (const level of LEVELS) {
 
 console.table(results);
 
-const allPassed = results.every((r) => r.winningCells >= 15);
+const allPassed = results.every((r) => r.winningCells >= 40);
 if (allPassed) {
   console.log('\n✓ All levels verified solvable with comfortable parameter margins!\n');
 } else {

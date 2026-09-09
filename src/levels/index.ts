@@ -52,8 +52,8 @@ export function getLevelsByWorld(worldNumber: number): LevelData[] {
 }
 
 export const WORLDS = [
-  { id: 1, name: '1. First Flight', desc: 'Learn to aim & launch the Happy Electron' },
-  { id: 2, name: '2. Proton Village', desc: 'Navigate layouts of grumpy proton obstacles' },
-  { id: 3, name: '3. Mud Swamp', desc: 'Mud zones sap your energy — skim smart' },
-  { id: 4, name: '4. Mixed Neighborhood', desc: 'Big vs small protons — spot the difference' },
+  { id: 1, name: '1. Deflection', desc: 'Connect impact parameter and energy to scattering angle' },
+  { id: 2, name: '2. Geometry', desc: 'Navigate fields created by multiple nuclei' },
+  { id: 3, name: '3. Energy Loss', desc: 'Balance angular scattering with inelastic loss' },
+  { id: 4, name: '4. Materials', desc: 'Use atomic-number contrast to identify heavy atoms' },
 ] as const;

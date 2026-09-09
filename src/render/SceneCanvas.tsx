@@ -5,7 +5,7 @@ import { drawScene } from './draw/scene';
 
 interface SceneCanvasProps {
   atoms: Atom[];
-  goal: Goal;
+  goal?: Goal;
   impactPm: number;
 }
 

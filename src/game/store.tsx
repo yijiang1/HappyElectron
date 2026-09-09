@@ -27,11 +27,12 @@ sound.setMuted(initialSavedSettings.audioMuted);
 
 const initialRecords = loadLevelRecords();
 const initialLevelId = loadLastLevelId(LEVELS[0]?.id || 'w1-01');
+const initialLevel = LEVELS.find((level) => level.id === initialLevelId) ?? LEVELS[0];
 
 const initialState: GameState = {
   currentLevelId: initialLevelId,
-  energy: 100,
-  impact: -60,
+  energy: initialLevel?.beam?.defaultEnergy ?? 100,
+  impact: initialLevel?.beam?.defaultImpact ?? -60,
   isFiring: false,
   activeResult: null,
   levelRecords: initialRecords,

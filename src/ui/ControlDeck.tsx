@@ -109,7 +109,7 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
         }}
       >
         {isFiring ? <Zap size={18} className="animate-spin" /> : <PlayIcon size={18} fill="#FFF" />}
-        <span>{isFiring ? '🪂 PARACHUTING IN FLIGHT... WHEEE!' : '🪂 DROP ELECTRON!'}</span>
+        <span>{isFiring ? 'ELECTRON IN FLIGHT…' : 'FIRE ELECTRON'}</span>
         <span style={{ fontSize: 10, background: 'rgba(0,0,0,0.2)', padding: '2px 6px', borderRadius: 4, marginLeft: 4 }}>
           SPACE
         </span>
@@ -129,12 +129,12 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span style={{ fontSize: 16 }}>{currentLvl.goal.targetArea.icon}</span>
+          <span style={{ fontSize: 16 }}>◎</span>
           <span style={{ color: '#1B5E20', fontWeight: 800 }}>
-            Safe Landing Bar ({currentLvl.goal.targetArea.name}):
+            Target detector window:
           </span>
           <span style={{ fontFamily: 'ui-monospace, monospace', fontWeight: 700, color: '#2E7D32' }}>
-            x: {currentLvl.goal.targetArea.xMin}–{currentLvl.goal.targetArea.xMax}
+            |θ| {currentLvl.goal.angle.min}–{currentLvl.goal.angle.max}°
           </span>
         </div>
         {currentLvl.goal.loss && (
@@ -160,7 +160,7 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 }}>
             <span style={{ fontSize: 12, fontWeight: 800, color: '#1E293B' }}>
-              ⚡ DROP ENERGY / POWER
+              ⚡ BEAM ENERGY
             </span>
             <span
               style={{
@@ -226,7 +226,7 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 }}>
             <span style={{ fontSize: 12, fontWeight: 800, color: '#1E293B' }}>
-              🎯 DROP POSITION (PARACHUTE RELEASE)
+              🎯 IMPACT PARAMETER
             </span>
             <span
               style={{
@@ -287,7 +287,7 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
             </button>
           </div>
           <div style={{ fontSize: 10.5, color: '#64748B', marginTop: 2 }}>
-            Allowed drop slot: {minImpact} to {maxImpact} pm (Drag drop rig or use slider)
+            Allowed impact range: {minImpact} to {maxImpact} pm (drag the source or use the slider)
           </div>
         </div>
       </div>
@@ -368,22 +368,22 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
       >
         {isFiring ? (
           <div>
-            <div style={{ color: '#4ADE80', fontWeight: 800 }}>► 🪂 PARACHUTING IN FLIGHT! WHEEE! ⚡</div>
+            <div style={{ color: '#4ADE80', fontWeight: 800 }}>► ELECTRON IN FLIGHT</div>
             <div style={{ color: '#94A3B8', marginTop: 2 }}>
-              Air Drag Loss: {Math.round(currentLiveLoss * 10) / 10} eV
+              Recorded energy loss: {Math.round(currentLiveLoss * 10) / 10} eV
             </div>
           </div>
         ) : activeResult ? (
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span>Touchdown: <strong style={{ color: '#FFF' }}>x = {activeResult.marker ? Math.round(activeResult.marker.x) : 'N/A'}</strong></span>
+              <span>Exit: <strong style={{ color: '#FFF' }}>|θ| = {activeResult.exitAbsAngleDeg?.toFixed(1) ?? 'N/A'}° · {activeResult.band}</strong></span>
               <span style={{ fontWeight: 800, color: isHit ? '#4ADE80' : '#F87171' }}>
-                {isHit ? '✓ SAFE LANDING!' : '✗ MISSED BAR'}
+                {isHit ? '✓ DETECTED' : '✗ OUTSIDE GOAL'}
               </span>
             </div>
             {isHit ? (
               <div style={{ marginTop: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ color: '#4ADE80', fontWeight: 800 }}>🎉 SAFE TOUCHDOWN CLEARED!</span>
+                <span style={{ color: '#4ADE80', fontWeight: 800 }}>GOAL CLEARED</span>
                 {nextLevel && (
                   <button
                     onClick={handleNextLevel}
@@ -406,17 +406,17 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
               </div>
             ) : (
               <div style={{ color: '#FCD34D', fontSize: 10.5, marginTop: 2 }}>
-                {activeResult.marker && activeResult.marker.x < currentLvl.goal.targetArea.xMin
-                  ? '◀ Parachute drifted left of Safe Landing Bar. Aim closer to proton or lower drop energy!'
-                  : activeResult.marker && activeResult.marker.x > currentLvl.goal.targetArea.xMax
-                  ? '▶ Parachute drifted right of Safe Landing Bar. Aim wider or increase drop energy!'
-                  : 'Check air drag resistance or drop trajectory path!'}
+                {(activeResult.exitAbsAngleDeg ?? 0) < currentLvl.goal.angle.min
+                  ? 'Scattering angle too small: pass closer or lower the beam energy.'
+                  : (activeResult.exitAbsAngleDeg ?? 0) > currentLvl.goal.angle.max
+                  ? 'Scattering angle too large: pass wider or raise the beam energy.'
+                  : 'Angle is correct; adjust the path or energy to meet the loss window.'}
               </div>
             )}
           </div>
         ) : (
           <div style={{ color: '#94A3B8' }}>
-            <span style={{ color: '#38BDF8', fontWeight: 700 }}>🪂 Parachute ready!</span> Press Spacebar or click Drop Electron.
+            <span style={{ color: '#38BDF8', fontWeight: 700 }}>Beam ready.</span> Press Spacebar or Fire Electron.
           </div>
         )}
       </div>

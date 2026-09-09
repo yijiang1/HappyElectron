@@ -17,25 +17,36 @@ export function findLevelSolution(level: LevelData): LevelSolution | null {
   const minEnergy = level.beam?.minEnergy ?? 40;
   const maxEnergy = level.beam?.maxEnergy ?? 250;
 
-  // Preferred order of energies
-  const standardEnergies = [100, 80, 120, 140, 60, 180, 200, 150, 250, 40, 20];
-  const candidateEnergies = standardEnergies.filter(
-    (e) => e >= minEnergy && e <= maxEnergy
-  );
-  if (candidateEnergies.length === 0) candidateEnergies.push(minEnergy, maxEnergy);
+  const impactStep = Math.max(5, level.beam?.impactStep ?? 1);
+  const preferredEnergies = [100, 80, 120, 140, 60, 180, 200, 150, 250, 40, 300, minEnergy, maxEnergy];
+  const candidateEnergies = [...new Set(preferredEnergies)]
+    .filter((energy) => energy >= minEnergy && energy <= maxEnergy);
+  let best: { energyKeV: number; impactPm: number; score: number } | null = null;
 
-  // Try standard impact parameters within allowed level limits
+  // Select a solution near the center of every goal window, rather than the
+  // first winning grid edge. This makes the displayed hint robust to nudges.
+  const angleHalfWidth = Math.max(1, (level.goal.angle.max - level.goal.angle.min) / 2);
+  const lossHalfWidth = level.goal.loss
+    ? Math.max(1, (level.goal.loss.max - level.goal.loss.min) / 2)
+    : 1;
   for (const energy of candidateEnergies) {
-    for (let impact = minImpact; impact <= maxImpact; impact += 5) {
-      const res = simulateShot(scene, { energyKeV: energy, impactPm: impact }, level.goal);
+    for (let impact = minImpact; impact <= maxImpact; impact += impactStep) {
+      const res = simulateShot(scene, { energyKeV: energy, impactPm: impact }, level.goal, { recordTrail: false });
       if (res.marker?.hit) {
-        return {
-          energyKeV: energy,
-          impactPm: impact,
-          result: res,
-        };
+        const angle = res.exitAbsAngleDeg ?? 0;
+        const angleMargin = Math.min(angle - level.goal.angle.min, level.goal.angle.max - angle) / angleHalfWidth;
+        const lossMargin = level.goal.loss
+          ? Math.min(res.lossEV - level.goal.loss.min, level.goal.loss.max - res.lossEV) / lossHalfWidth
+          : 1;
+        const score = Math.min(angleMargin, lossMargin);
+        if (!best || score > best.score) best = { energyKeV: energy, impactPm: impact, score };
       }
     }
   }
-  return null;
+  if (!best) return null;
+  return {
+    energyKeV: best.energyKeV,
+    impactPm: best.impactPm,
+    result: simulateShot(scene, best, level.goal),
+  };
 }
