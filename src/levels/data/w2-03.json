@@ -1,10 +1,10 @@
 {
   "id": "w2-03",
   "world": 2,
-  "worldName": "2. Geometry",
+  "worldName": "2. Proton Village",
   "name": "The Proton Gate",
-  "brief": "Thread the needle between two symmetric nuclei and stay in bright field.",
-  "goalText": "Exit through BF at 0–10°",
+  "brief": "Find a route past the two grumpy protons into the central landing bar.",
+  "goalText": "🪂 Reach the Safe Landing Bar (x: 430–530)",
   "atoms": [
     {
       "x": 410,
@@ -21,7 +21,12 @@
       "label": "😠 Gate Right"
     }
   ],
-  "goal": { "angle": { "min": 0, "max": 10 } },
+  "goal": {
+    "landing": {
+      "min": 430,
+      "max": 530
+    }
+  },
   "beam": {
     "minImpact": -140,
     "maxImpact": -60,
@@ -31,5 +36,5 @@
     "defaultEnergy": 100
   },
   "par": 3,
-  "winNote": "The symmetric electrostatic forces cancelled, preserving a small angle."
+  "winNote": "🪂 Safe touchdown! Your Happy Electron made it onto the landing bar!"
 }

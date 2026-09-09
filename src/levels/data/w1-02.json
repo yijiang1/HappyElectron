@@ -1,21 +1,24 @@
 {
   "id": "w1-02",
   "world": 1,
-  "worldName": "1. Deflection",
-  "name": "Into ADF",
-  "brief": "Pass closer to the gold nucleus to reach the annular dark-field detector.",
-  "goalText": "Exit through ADF at 10–25°",
+  "worldName": "1. First Flight",
+  "name": "Treehouse Crossing",
+  "brief": "Adjust your drop position and energy to land farther to the right.",
+  "goalText": "🪂 Reach the Safe Landing Bar (x: 500–620)",
   "atoms": [
     {
       "x": 480,
       "y": 270,
       "Z": 79,
       "cloud": false,
-      "label": "Au · Z=79"
+      "label": "😠 Big Proton"
     }
   ],
   "goal": {
-    "angle": { "min": 10, "max": 25 }
+    "landing": {
+      "min": 500,
+      "max": 620
+    }
   },
   "beam": {
     "minImpact": -150,
@@ -26,5 +29,5 @@
     "defaultEnergy": 100
   },
   "par": 3,
-  "winNote": "ADF captured the moderately scattered electron."
+  "winNote": "🪂 Safe touchdown! Your Happy Electron made it onto the landing bar!"
 }

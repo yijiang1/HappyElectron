@@ -58,7 +58,7 @@ export const Header: React.FC = () => {
               fontFamily: "'Courier New', Courier, monospace",
             }}
           >
-            ⚛ CROSS SECTION
+            🪂 HAPPY ELECTRON
           </div>
           <div
             style={{
@@ -67,7 +67,7 @@ export const Header: React.FC = () => {
               fontWeight: 600,
             }}
           >
-            Electron scattering simulator · Aim the beam, read the detector
+            Parachute Coulomb Physics · Guide the Electron to the Safe Landing Bar!
           </div>
         </div>
 

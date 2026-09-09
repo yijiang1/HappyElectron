@@ -1,21 +1,24 @@
 {
   "id": "w1-03",
   "world": 1,
-  "worldName": "1. Deflection",
-  "name": "High-Angle Shot",
-  "brief": "A close pass can throw the electron into the high-angle annular detector.",
-  "goalText": "Exit through HAADF at 25–65°",
+  "worldName": "1. First Flight",
+  "name": "Castle Flank Shot",
+  "brief": "Use a close pass to bend the parachuting electron toward the distant landing bar.",
+  "goalText": "🪂 Reach the Safe Landing Bar (x: 550–820)",
   "atoms": [
     {
       "x": 480,
       "y": 270,
       "Z": 79,
       "cloud": false,
-      "label": "Au · Z=79"
+      "label": "😠 Big Proton"
     }
   ],
   "goal": {
-    "angle": { "min": 25, "max": 65 }
+    "landing": {
+      "min": 550,
+      "max": 820
+    }
   },
   "beam": {
     "minImpact": -30,
@@ -26,5 +29,5 @@
     "defaultEnergy": 80
   },
   "par": 3,
-  "winNote": "HAADF records strong elastic scattering from a heavy nucleus."
+  "winNote": "🪂 Safe touchdown! Your Happy Electron made it onto the landing bar!"
 }

@@ -1,5 +1,6 @@
+import { drawParachute } from './parachute';
 import { ExitMarker } from '../../engine/types';
-import { ABSORB_EV, WORLD_HEIGHT, WORLD_WIDTH } from '../../engine/constants';
+import { WORLD_HEIGHT, WORLD_WIDTH } from '../../engine/constants';
 
 export interface DrawTrailOptions {
   ghostTrails: Float32Array[];
@@ -9,7 +10,7 @@ export interface DrawTrailOptions {
   marker?: ExitMarker | null;
   isFinished?: boolean;
   solutionTrail?: Float32Array | null;
-  solutionInfo?: { energyKeV: number; impactPm: number; angleDeg: number } | null;
+  solutionInfo?: { energyKeV: number; impactPm: number; landingX: number } | null;
   showSolutionGuide?: boolean;
 }
 
@@ -33,7 +34,7 @@ export function drawTrails(ctx: CanvasRenderingContext2D, options: DrawTrailOpti
     strokeTrail(ctx, solutionTrail, solutionTrail.length / 2); ctx.restore();
     if (solutionInfo) {
       const x = solutionTrail[0]; const y = solutionTrail[1] + 28;
-      const text = `${solutionInfo.energyKeV} keV · b ${solutionInfo.impactPm > 0 ? '+' : ''}${solutionInfo.impactPm} pm · ${solutionInfo.angleDeg.toFixed(1)}°`;
+      const text = `${solutionInfo.energyKeV} keV · b ${solutionInfo.impactPm > 0 ? '+' : ''}${solutionInfo.impactPm} pm · land x ${solutionInfo.landingX.toFixed(1)}`;
       ctx.font = '700 10px ui-monospace, monospace';
       const width = ctx.measureText(text).width + 16;
       ctx.fillStyle = 'rgba(2,8,15,0.9)'; ctx.strokeStyle = '#38BDF8';
@@ -43,39 +44,40 @@ export function drawTrails(ctx: CanvasRenderingContext2D, options: DrawTrailOpti
   }
 
   ghostTrails.forEach((trail, index) => {
-    ctx.strokeStyle = `rgba(110,231,183,${0.09 + index * 0.06})`;
+    ctx.strokeStyle = `rgba(180,110,0,${0.12 + index * 0.06})`;
     ctx.lineWidth = 1.3; strokeTrail(ctx, trail, trail.length / 2);
   });
 
   if (activeTrail && activePointCount > 1) {
     const count = Math.min(activePointCount, activeTrail.length / 2);
-    ctx.strokeStyle = '#86EFAC'; ctx.lineWidth = 2.4; ctx.shadowColor = '#4ADE80'; ctx.shadowBlur = 8;
+    ctx.strokeStyle = '#E8A000'; ctx.lineWidth = 2.4; ctx.shadowColor = '#FFD700'; ctx.shadowBlur = 5;
     strokeTrail(ctx, activeTrail, count); ctx.shadowBlur = 0;
 
     if (!isFinished) {
       const x = activeTrail[(count - 1) * 2]; const y = activeTrail[(count - 1) * 2 + 1];
-      const alpha = Math.max(0.25, 1 - currentLoss / ABSORB_EV);
-      ctx.fillStyle = `rgba(167,243,208,${alpha})`; ctx.shadowColor = '#6EE7B7'; ctx.shadowBlur = 15;
-      ctx.beginPath(); ctx.arc(x, y, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
-      ctx.strokeStyle = `rgba(255,255,255,${alpha})`; ctx.lineWidth = 1; ctx.stroke();
+      const previous = Math.max(0, count - 3);
+      const dx = x - activeTrail[previous * 2];
+      const dy = y - activeTrail[previous * 2 + 1];
+      const tilt = Math.max(-0.9, Math.min(0.9, Math.atan2(dx, Math.max(0.1, dy))));
+      drawParachute(ctx, x, y, currentLoss, tilt);
     }
   }
 
   if (isFinished && marker) {
+    drawParachute(ctx, marker.x, marker.y, marker.lossEV ?? 0);
     const color = marker.hit ? '#4ADE80' : marker.targetMatch ? '#FBBF24' : '#FB7185';
     ctx.fillStyle = color; ctx.shadowColor = color; ctx.shadowBlur = 18;
     ctx.beginPath(); ctx.arc(marker.x, marker.y, 6, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
     ctx.strokeStyle = color; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(marker.x, marker.y, 13, 0, Math.PI * 2); ctx.stroke();
 
-    const angle = marker.angleDeg ?? 0;
     const text = marker.hit
-      ? `DETECTED · ${marker.band} · |θ| ${angle.toFixed(1)}° · ΔE ${(marker.lossEV ?? 0).toFixed(1)} eV`
-      : `MISS · ${marker.band} · |θ| ${angle.toFixed(1)}° · ΔE ${(marker.lossEV ?? 0).toFixed(1)} eV`;
+      ? `🪂 SAFE TOUCHDOWN · x ${marker.x.toFixed(1)} · ΔE ${(marker.lossEV ?? 0).toFixed(1)} eV`
+      : `${marker.targetMatch ? 'AIR DRAG TOLL MISSED' : 'MISSED LANDING BAR'} · x ${marker.x.toFixed(1)} · ΔE ${(marker.lossEV ?? 0).toFixed(1)} eV`;
     ctx.font = '800 11px ui-monospace, monospace';
     const badgeW = ctx.measureText(text).width + 20;
     const badgeX = Math.max(badgeW / 2 + 8, Math.min(WORLD_WIDTH - badgeW / 2 - 8, marker.x));
-    const badgeY = marker.y > WORLD_HEIGHT / 2 ? marker.y - 30 : marker.y + 30;
+    const badgeY = marker.y > WORLD_HEIGHT / 2 ? marker.y - 52 : marker.y + 30;
     ctx.fillStyle = 'rgba(2,8,15,0.94)'; ctx.strokeStyle = color;
     ctx.beginPath(); ctx.roundRect(badgeX - badgeW / 2, badgeY - 12, badgeW, 24, 5); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#F8FAFC'; ctx.textAlign = 'center'; ctx.fillText(text, badgeX, badgeY + 4);

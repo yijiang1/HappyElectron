@@ -1,24 +1,27 @@
 {
   "id": "w3-03",
   "world": 3,
-  "worldName": "3. Energy Loss",
+  "worldName": "3. Mud Swamp",
   "name": "Clean Ricochet",
-  "brief": "Skim the thick cloud and scatter into HAADF without excessive energy loss.",
-  "goalText": "Exit through HAADF at 25–65° with under 36 eV loss",
+  "brief": "Skim the mud cloud and reach the distant landing bar with at most 36 eV loss.",
+  "goalText": "🪂 Reach the Safe Landing Bar (x: 520–640) · Air drag toll: 0–36 eV",
   "atoms": [
     {
       "x": 480,
       "y": 270,
       "Z": 79,
       "cloud": true,
-      "label": "Au + thick cloud"
+      "label": "💧 Mud Boss"
     }
   ],
   "goal": {
-    "angle": { "min": 25, "max": 65 },
     "loss": {
       "min": 0,
       "max": 36
+    },
+    "landing": {
+      "min": 520,
+      "max": 640
     }
   },
   "beam": {
@@ -30,5 +33,5 @@
     "defaultEnergy": 180
   },
   "par": 4,
-  "winNote": "A faster electron reached high angle while limiting inelastic loss."
+  "winNote": "🪂 Safe touchdown! Your Happy Electron made it onto the landing bar!"
 }

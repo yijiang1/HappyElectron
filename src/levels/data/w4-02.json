@@ -1,10 +1,10 @@
 {
   "id": "w4-02",
   "world": 4,
-  "worldName": "4. Materials",
+  "worldName": "4. Mixed Neighborhood",
   "name": "Find the Hidden Boss",
-  "brief": "Two light atoms surround one heavy dopant. Use the dopant to reach ADF.",
-  "goalText": "Exit through ADF at 10–25°",
+  "brief": "Use the strongest grumpy proton to bend your path toward the landing bar on the left.",
+  "goalText": "🪂 Reach the Safe Landing Bar (x: 420–500)",
   "atoms": [
     {
       "x": 380,
@@ -28,7 +28,12 @@
       "label": "🙂 Decoy 2"
     }
   ],
-  "goal": { "angle": { "min": 10, "max": 25 } },
+  "goal": {
+    "landing": {
+      "min": 420,
+      "max": 500
+    }
+  },
   "beam": {
     "minImpact": 40,
     "maxImpact": 140,
@@ -38,5 +43,5 @@
     "defaultEnergy": 100
   },
   "par": 4,
-  "winNote": "The heavy dopant produced much stronger Z-contrast than its neighbors."
+  "winNote": "🪂 Safe touchdown! Your Happy Electron made it onto the landing bar!"
 }

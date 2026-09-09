@@ -6,7 +6,7 @@ export interface ShotLogEntry {
   levelId: string;
   energyKeV: number;
   impactPm: number;
-  exitAngleDeg: number | null;
+  landingX: number | null;
   lossEV: number;
   band: string;
   outcome: Outcome;

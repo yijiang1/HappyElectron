@@ -1,24 +1,27 @@
 {
   "id": "w3-01",
   "world": 3,
-  "worldName": "3. Energy Loss",
-  "name": "The Inelastic Toll",
-  "brief": "The electron cloud drains energy. Stay in BF while losing 10–40 eV.",
-  "goalText": "Exit through BF at 0–10° with 10–40 eV loss",
+  "worldName": "3. Mud Swamp",
+  "name": "The Mud Toll",
+  "brief": "Cross the mud cloud and land on landing bar while losing 10–40 eV.",
+  "goalText": "🪂 Reach the Safe Landing Bar (x: 420–520) · Air drag toll: 10–40 eV",
   "atoms": [
     {
       "x": 480,
       "y": 270,
       "Z": 79,
       "cloud": true,
-      "label": "Au + electron cloud"
+      "label": "💧 Muddy Proton"
     }
   ],
   "goal": {
-    "angle": { "min": 0, "max": 10 },
     "loss": {
       "min": 10,
       "max": 40
+    },
+    "landing": {
+      "min": 420,
+      "max": 520
     }
   },
   "beam": {
@@ -30,5 +33,5 @@
     "defaultEnergy": 140
   },
   "par": 4,
-  "winNote": "Inelastic scattering changed the energy while the exit angle stayed small."
+  "winNote": "🪂 Safe touchdown! Your Happy Electron made it onto the landing bar!"
 }

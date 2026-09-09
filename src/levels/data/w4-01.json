@@ -1,10 +1,10 @@
 {
   "id": "w4-01",
   "world": 4,
-  "worldName": "4. Materials",
+  "worldName": "4. Mixed Neighborhood",
   "name": "Little & Big Proton",
-  "brief": "Compare a light carbon nucleus (Z=6) with heavy gold (Z=79). Reach ADF.",
-  "goalText": "Exit through ADF at 10–25°",
+  "brief": "A small and a large grumpy proton pull with different strengths. Aim for the landing bar.",
+  "goalText": "🪂 Reach the Safe Landing Bar (x: 520–640)",
   "atoms": [
     {
       "x": 420,
@@ -21,7 +21,12 @@
       "label": "😠 Big Proton"
     }
   ],
-  "goal": { "angle": { "min": 10, "max": 25 } },
+  "goal": {
+    "landing": {
+      "min": 520,
+      "max": 640
+    }
+  },
   "beam": {
     "minImpact": -140,
     "maxImpact": 20,
@@ -31,5 +36,5 @@
     "defaultEnergy": 100
   },
   "par": 3,
-  "winNote": "The heavy gold nucleus dominated the deflection: the basis of Z-contrast."
+  "winNote": "🪂 Safe touchdown! Your Happy Electron made it onto the landing bar!"
 }

@@ -1,10 +1,10 @@
 {
   "id": "w3-02",
   "world": 3,
-  "worldName": "3. Energy Loss",
-  "name": "Double Cloud",
-  "brief": "Two electron clouds overlap. Reach ADF with 15–50 eV energy loss.",
-  "goalText": "Exit through ADF at 10–25° with 15–50 eV loss",
+  "worldName": "3. Mud Swamp",
+  "name": "Double Mud Hazard",
+  "brief": "Navigate two mud clouds and land on landing bar with 15–50 eV loss.",
+  "goalText": "🪂 Reach the Safe Landing Bar (x: 420–530) · Air drag toll: 15–50 eV",
   "atoms": [
     {
       "x": 440,
@@ -22,10 +22,13 @@
     }
   ],
   "goal": {
-    "angle": { "min": 10, "max": 25 },
     "loss": {
       "min": 15,
       "max": 50
+    },
+    "landing": {
+      "min": 420,
+      "max": 530
     }
   },
   "beam": {
@@ -37,5 +40,5 @@
     "defaultEnergy": 180
   },
   "par": 4,
-  "winNote": "The spectrometer recorded energy transferred across both clouds."
+  "winNote": "🪂 Safe touchdown! Your Happy Electron made it onto the landing bar!"
 }

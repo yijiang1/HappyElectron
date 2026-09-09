@@ -3,8 +3,8 @@
   "world": 0,
   "worldName": "Playground",
   "name": "Proton Playground",
-  "brief": "Place nuclei and electron clouds, then experiment with scattering freely.",
-  "goalText": "Free play sandbox",
+  "brief": "Arrange the atoms and explore where your parachuting electron lands.",
+  "goalText": "🪂 Reach the Safe Landing Bar (x: 24–936)",
   "atoms": [
     {
       "x": 480,
@@ -15,7 +15,10 @@
     }
   ],
   "goal": {
-    "angle": { "min": 0, "max": 10 }
+    "landing": {
+      "min": 24,
+      "max": 936
+    }
   },
   "beam": {
     "minImpact": -150,
@@ -26,5 +29,5 @@
     "defaultEnergy": 100
   },
   "par": 1,
-  "winNote": "You are the Master of Happy Electron physics!"
+  "winNote": "🪂 Safe touchdown! Your Happy Electron made it onto the landing bar!"
 }

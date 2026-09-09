@@ -1,24 +1,27 @@
 {
   "id": "w4-03",
   "world": 4,
-  "worldName": "4. Materials",
-  "name": "Carbon Support",
-  "brief": "A light carbon nucleus barely changes a wide off-axis beam. Reach HAADF with low loss.",
-  "goalText": "Exit through HAADF at 25–65° with under 15 eV loss",
+  "worldName": "4. Mixed Neighborhood",
+  "name": "Featherweight Mud",
+  "brief": "The small grumpy proton gives a gentle pull. Land on the right with at most 15 eV loss.",
+  "goalText": "🪂 Reach the Safe Landing Bar (x: 570–650) · Air drag toll: 0–15 eV",
   "atoms": [
     {
       "x": 480,
       "y": 270,
       "Z": 6,
       "cloud": true,
-      "label": "C support · Z=6"
+      "label": "🙂 Light Muddy"
     }
   ],
   "goal": {
-    "angle": { "min": 25, "max": 65 },
     "loss": {
       "min": 0,
       "max": 15
+    },
+    "landing": {
+      "min": 570,
+      "max": 650
     }
   },
   "beam": {
@@ -30,5 +33,5 @@
     "defaultEnergy": 100
   },
   "par": 2,
-  "winNote": "The carbon support contributed little energy loss compared with a heavy specimen."
+  "winNote": "🪂 Safe touchdown! Your Happy Electron made it onto the landing bar!"
 }

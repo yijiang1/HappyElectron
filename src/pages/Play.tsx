@@ -41,7 +41,7 @@ export const Play: React.FC = () => {
     return {
       energyKeV: solution.energyKeV,
       impactPm: solution.impactPm,
-      angleDeg: solution.result.exitAbsAngleDeg || 0,
+      landingX: solution.result.landingX ?? 0,
     };
   }, [solution, currentLvl]);
 

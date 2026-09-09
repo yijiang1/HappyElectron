@@ -1,10 +1,10 @@
 {
   "id": "w2-01",
   "world": 2,
-  "worldName": "2. Geometry",
+  "worldName": "2. Proton Village",
   "name": "Twin Protons",
-  "brief": "Two heavy nuclei bend the probe in sequence. Navigate their combined field into ADF.",
-  "goalText": "Exit through ADF at 10–25°",
+  "brief": "Two grumpy protons pull on the parachuting electron in sequence. Find a path to the landing bar.",
+  "goalText": "🪂 Reach the Safe Landing Bar (x: 530–650)",
   "atoms": [
     {
       "x": 430,
@@ -21,7 +21,12 @@
       "label": "😠 Proton 2"
     }
   ],
-  "goal": { "angle": { "min": 10, "max": 25 } },
+  "goal": {
+    "landing": {
+      "min": 530,
+      "max": 650
+    }
+  },
   "beam": {
     "minImpact": -150,
     "maxImpact": -60,
@@ -31,5 +36,5 @@
     "defaultEnergy": 100
   },
   "par": 3,
-  "winNote": "The two Coulomb fields added together to set the final scattering angle."
+  "winNote": "🪂 Safe touchdown! Your Happy Electron made it onto the landing bar!"
 }

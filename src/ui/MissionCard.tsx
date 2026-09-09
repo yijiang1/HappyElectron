@@ -141,13 +141,13 @@ export const MissionCard: React.FC = () => {
           </span>
         </div>
 
-        {/* Angular detector objective */}
+        {/* Landing objective */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: '#1E232A' }}>
           <span style={{ fontSize: 16 }}>◎</span>
           <span>
-            <strong>Detector angle:</strong>{' '}
+            <strong>Safe landing bar:</strong>{' '}
             <span style={{ background: '#C8E6C9', color: '#1B5E20', padding: '1px 6px', borderRadius: 4, fontWeight: 800 }}>
-              |θ| {currentLvl.goal.angle.min} – {currentLvl.goal.angle.max}°
+              x {currentLvl.goal.landing.min} – {currentLvl.goal.landing.max}
             </span>
           </span>
         </div>

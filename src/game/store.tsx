@@ -101,7 +101,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         levelId,
         energyKeV: state.energy,
         impactPm: state.impact,
-        exitAngleDeg: result.exitAbsAngleDeg !== null ? Math.round(result.exitAbsAngleDeg * 10) / 10 : null,
+        landingX: result.landingX !== null ? Math.round(result.landingX * 10) / 10 : null,
         lossEV: Math.round(result.lossEV * 10) / 10,
         band: result.band,
         outcome: result.outcome,

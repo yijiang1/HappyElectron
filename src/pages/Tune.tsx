@@ -12,7 +12,7 @@ export const Tune: React.FC = () => {
   const [sweepStats, setSweepStats] = useState<{
     totalCells: number;
     hitCells: number;
-    angleOnlyCells: number;
+    targetOnlyCells: number;
     lossOnlyCells: number;
     absorbedCells: number;
   } | null>(null);
@@ -55,7 +55,7 @@ export const Tune: React.FC = () => {
     };
 
     let hitCount = 0;
-    let angleOnlyCount = 0;
+    let targetOnlyCount = 0;
     let lossOnlyCount = 0;
     let absorbedCount = 0;
     const total = energySteps * impactSteps;
@@ -80,15 +80,14 @@ export const Tune: React.FC = () => {
           color = '#2E7D32'; // Win (Both Target Area & Loss match)
         } else {
           // Check if target only or loss only
-          const angle = res.exitAbsAngleDeg ?? Number.NaN;
-          const targetMatch = angle >= customGoal.angle.min - 1e-4 && angle <= customGoal.angle.max + 1e-4;
+          const targetMatch = res.evaluation?.targetMatch ?? false;
 
           const lossMatch = customGoal.loss
             ? res.lossEV >= customGoal.loss.min - 1e-4 && res.lossEV <= customGoal.loss.max + 1e-4
             : true;
 
           if (targetMatch) {
-            angleOnlyCount++;
+            targetOnlyCount++;
             color = '#FFB300'; // Amber: Target matched
           } else if (lossMatch && customGoal.loss) {
             lossOnlyCount++;
@@ -104,7 +103,7 @@ export const Tune: React.FC = () => {
     setSweepStats({
       totalCells: total,
       hitCells: hitCount,
-      angleOnlyCells: angleOnlyCount,
+      targetOnlyCells: targetOnlyCount,
       lossOnlyCells: lossOnlyCount,
       absorbedCells: absorbedCount,
     });
@@ -244,7 +243,7 @@ export const Tune: React.FC = () => {
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
               <div style={{ width: 12, height: 12, background: '#FFB300', borderRadius: 2 }} />
-              <span style={{ color: '#1A3A5C' }}>Angle Match Only</span>
+              <span style={{ color: '#1A3A5C' }}>Target Match Only</span>
             </div>
             {customGoal.loss && (
               <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
@@ -275,46 +274,46 @@ export const Tune: React.FC = () => {
             INTERACTIVE GOAL WINDOW TUNER
           </div>
 
-          {/* Detector angle window */}
+          {/* Landing target window */}
           <div style={{ background: '#D2E8F8', padding: 10, borderRadius: 6 }}>
             <div style={{ fontWeight: 700, fontSize: 12.5, marginBottom: 6, color: '#1A3A5C' }}>
-              Detector |θ| Window: [{customGoal.angle.min}°, {customGoal.angle.max}°]
+              Landing X Window: [{customGoal.landing.min}, {customGoal.landing.max}]
             </div>
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 4, color: '#1A3A5C' }}>
               <span style={{ fontSize: 11, width: 45 }}>Min:</span>
               <input
                 type="range"
-                min={0}
-                max={180}
+                min={24}
+                max={936}
                 step={1}
-                value={customGoal.angle.min}
+                value={customGoal.landing.min}
                 onChange={(e) =>
                   setCustomGoal((prev) => ({
                     ...prev,
-                    angle: { ...prev.angle, min: Number(e.target.value) },
+                    landing: { ...prev.landing, min: Math.min(Number(e.target.value), prev.landing.max) },
                   }))
                 }
                 style={{ flex: 1, accentColor: '#1565C0' }}
               />
-              <span style={{ fontSize: 11, width: 40 }}>{customGoal.angle.min}°</span>
+              <span style={{ fontSize: 11, width: 40 }}>{customGoal.landing.min}</span>
             </div>
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', color: '#1A3A5C' }}>
               <span style={{ fontSize: 11, width: 45 }}>Max:</span>
               <input
                 type="range"
-                min={0}
-                max={180}
+                min={24}
+                max={936}
                 step={1}
-                value={customGoal.angle.max}
+                value={customGoal.landing.max}
                 onChange={(e) =>
                   setCustomGoal((prev) => ({
                     ...prev,
-                    angle: { ...prev.angle, max: Number(e.target.value) },
+                    landing: { ...prev.landing, max: Math.max(Number(e.target.value), prev.landing.min) },
                   }))
                 }
                 style={{ flex: 1, accentColor: '#1565C0' }}
               />
-              <span style={{ fontSize: 11, width: 40 }}>{customGoal.angle.max}°</span>
+              <span style={{ fontSize: 11, width: 40 }}>{customGoal.landing.max}</span>
             </div>
           </div>
 
@@ -334,7 +333,7 @@ export const Tune: React.FC = () => {
                   onChange={(e) =>
                     setCustomGoal((prev) => ({
                       ...prev,
-                      loss: { min: Number(e.target.value), max: prev.loss?.max ?? 60 },
+                      loss: { min: Math.min(Number(e.target.value), prev.loss?.max ?? 60), max: prev.loss?.max ?? 60 },
                     }))
                   }
                   style={{ flex: 1, accentColor: '#1565C0' }}
@@ -351,7 +350,7 @@ export const Tune: React.FC = () => {
                   onChange={(e) =>
                     setCustomGoal((prev) => ({
                       ...prev,
-                      loss: { min: prev.loss?.min ?? 0, max: Number(e.target.value) },
+                      loss: { min: prev.loss?.min ?? 0, max: Math.max(Number(e.target.value), prev.loss?.min ?? 0) },
                     }))
                   }
                   style={{ flex: 1, accentColor: '#1565C0' }}
@@ -399,7 +398,7 @@ export const Tune: React.FC = () => {
                 Winning Solutions: <strong>{sweepStats.hitCells}</strong> / {sweepStats.totalCells} cells (
                 {((sweepStats.hitCells / sweepStats.totalCells) * 100).toFixed(1)}% of grid)
               </div>
-              <div>Angle Hits: {sweepStats.angleOnlyCells} cells</div>
+              <div>Target Hits: {sweepStats.targetOnlyCells} cells</div>
               <div>Energy-Loss Hits: {sweepStats.lossOnlyCells} cells</div>
               <div>Absorbed: {sweepStats.absorbedCells} cells</div>
             </div>

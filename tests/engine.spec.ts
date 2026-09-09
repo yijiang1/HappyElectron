@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { simulateShot } from '../src/engine/integrate';
 import { Scene, BeamParams } from '../src/engine/types';
-import { WORLD_WIDTH, WORLD_HEIGHT, CENTER_X, CENTER_Y, COULOMB_A, SOFT2, DETECTOR_RING_R } from '../src/engine/constants';
+import { WORLD_WIDTH, WORLD_HEIGHT, CENTER_X, CENTER_Y, COULOMB_A, SOFT2, FLOOR_Y } from '../src/engine/constants';
 import { LEVELS } from '../src/levels';
 import { LevelSchema } from '../src/levels/schema';
 
@@ -17,7 +17,7 @@ describe('Physics Engine: Core Invariants', () => {
     const shot2 = simulateShot(sampleScene, beam);
 
     expect(shot1.outcome).toBe(shot2.outcome);
-    expect(shot1.exitAngleDeg).toBe(shot2.exitAngleDeg);
+    expect(shot1.landingX).toBe(shot2.landingX);
     expect(shot1.lossEV).toBe(shot2.lossEV);
     expect(shot1.flightTime).toBe(shot2.flightTime);
     expect(shot1.finalSpeed).toBe(shot2.finalSpeed);
@@ -98,7 +98,7 @@ describe('Level Validation', () => {
     }
   });
 
-  it('registers a HAADF hit on Level 1-03 with diagonal deflection (80 keV, -17 pm)', () => {
+  it('registers a flat-surface hit on Level 1-03 (80 keV, -17 pm)', () => {
     const lvl103 = LEVELS.find((l) => l.id === 'w1-03')!;
     const scene: Scene = {
       atoms: lvl103.atoms,
@@ -109,10 +109,10 @@ describe('Level Validation', () => {
     expect(shot.outcome).toBe('exited');
     expect(shot.marker).toBeDefined();
     expect(shot.marker?.hit).toBe(true);
-    expect(shot.band).toBe('HAADF');
-    expect(shot.exitAbsAngleDeg).toBeGreaterThanOrEqual(lvl103.goal.angle.min);
-    expect(shot.exitAbsAngleDeg).toBeLessThanOrEqual(lvl103.goal.angle.max);
-    expect(Math.hypot(shot.marker!.x - CENTER_X, shot.marker!.y - CENTER_Y)).toBeCloseTo(DETECTOR_RING_R, 3);
+    expect(shot.band).toBe('TARGET');
+    expect(shot.landingX).toBeGreaterThanOrEqual(lvl103.goal.landing.min);
+    expect(shot.landingX).toBeLessThanOrEqual(lvl103.goal.landing.max);
+    expect(shot.marker!.y).toBeCloseTo(FLOOR_Y, 3);
   });
 
   it('records cumulative loss aligned with every rendered trail point', () => {
@@ -140,7 +140,7 @@ describe('Level Validation', () => {
         const endY = shot.trail[shot.trail.length - 1];
         expect(endX).toBeCloseTo(shot.marker!.x, 3);
         expect(endY).toBeCloseTo(shot.marker!.y, 3);
-        expect(Math.hypot(endX - CENTER_X, endY - CENTER_Y)).toBeCloseTo(DETECTOR_RING_R, 3);
+        if (shot.landingX !== null) expect(endY).toBeCloseTo(FLOOR_Y, 3);
       }
     }
   });

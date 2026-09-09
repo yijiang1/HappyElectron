@@ -25,7 +25,7 @@ export function findLevelSolution(level: LevelData): LevelSolution | null {
 
   // Select a solution near the center of every goal window, rather than the
   // first winning grid edge. This makes the displayed hint robust to nudges.
-  const angleHalfWidth = Math.max(1, (level.goal.angle.max - level.goal.angle.min) / 2);
+  const landingHalfWidth = Math.max(1, (level.goal.landing.max - level.goal.landing.min) / 2);
   const lossHalfWidth = level.goal.loss
     ? Math.max(1, (level.goal.loss.max - level.goal.loss.min) / 2)
     : 1;
@@ -33,12 +33,12 @@ export function findLevelSolution(level: LevelData): LevelSolution | null {
     for (let impact = minImpact; impact <= maxImpact; impact += impactStep) {
       const res = simulateShot(scene, { energyKeV: energy, impactPm: impact }, level.goal, { recordTrail: false });
       if (res.marker?.hit) {
-        const angle = res.exitAbsAngleDeg ?? 0;
-        const angleMargin = Math.min(angle - level.goal.angle.min, level.goal.angle.max - angle) / angleHalfWidth;
+        const landing = res.landingX!;
+        const landingMargin = Math.min(landing - level.goal.landing.min, level.goal.landing.max - landing) / landingHalfWidth;
         const lossMargin = level.goal.loss
           ? Math.min(res.lossEV - level.goal.loss.min, level.goal.loss.max - res.lossEV) / lossHalfWidth
           : 1;
-        const score = Math.min(angleMargin, lossMargin);
+        const score = Math.min(landingMargin, lossMargin);
         if (!best || score > best.score) best = { energyKeV: energy, impactPm: impact, score };
       }
     }

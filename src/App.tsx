@@ -26,7 +26,7 @@ export const App: React.FC = () => {
           borderTop: '1px solid #B8D4EC',
         }}
       >
-        Cross Section · Deterministic Coulomb trajectories · Angular detector geometry
+        Happy Electron · Parachute Physics · Aim for a Safe Landing
       </footer>
     </div>
   );

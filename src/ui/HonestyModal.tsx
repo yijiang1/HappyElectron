@@ -102,14 +102,14 @@ export const HonestyModal: React.FC<HonestyModalProps> = ({ onClose }) => {
             <CheckCircle size={18} color="#2E7D32" style={{ flexShrink: 0, marginTop: 2 }} />
             <div>
               <strong style={{ color: '#0D47A1' }}>Angular Detector Geometry</strong>
-              <div>The visible ring is the actual goal geometry: BF (0–10°), ADF (10–25°), HAADF (25–65°), a detector gap, and BSD (120–180° backscatter).</div>
+              <div>The electron stops at the flat landing strip. A hit requires its landing point to be inside the highlighted target, plus any energy-loss requirement.</div>
             </div>
           </div>
 
           <div style={{ padding: '10px 12px', background: '#FFF8E1', borderRadius: 8, border: '1px solid #FFE082', display: 'flex', gap: 10, alignItems: 'flex-start' }}>
             <AlertCircle size={18} color="#F57F17" style={{ flexShrink: 0, marginTop: 2 }} />
             <div style={{ fontSize: 12.5, color: '#795548' }}>
-              <strong>Pedagogical Caricature (Angle Scaling):</strong> In actual electron microscopes, typical high-angle deflection is only a few degrees (milliradians). Happy Electron scales angles up to 180° for dramatic slingshot gameplay!
+              <strong>Game Geometry:</strong> The flat surface is a game target. Electrons that leave the arena without reaching it count as misses.
             </div>
           </div>
         </div>

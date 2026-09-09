@@ -1,117 +1,196 @@
 import {
-  CENTER_X, CENTER_Y, DETECTOR_BANDS, DETECTOR_RING_R, GUN_Y,
+  CENTER_X, CENTER_Y, DETECTOR_MIN_X, DETECTOR_MAX_X, FLOOR_Y, GUN_Y,
   WORLD_HEIGHT, WORLD_WIDTH,
 } from '../../engine/constants';
 import { Atom, Goal } from '../../engine/types';
 import { resolveCloudProfile } from '../../engine/loss';
+import { drawParachute } from './parachute';
 
 export interface DrawSceneOptions { atoms: Atom[]; goal?: Goal; impactPm: number; }
 
-function strokeAngleWindow(ctx: CanvasRenderingContext2D, minDeg: number, maxDeg: number): void {
-  const min = minDeg * Math.PI / 180;
-  const max = maxDeg * Math.PI / 180;
-  ctx.beginPath();
-  // A window starting at zero spans both sides of the downward beam axis.
-  ctx.arc(CENTER_X, CENTER_Y, DETECTOR_RING_R, Math.PI / 2 - max, Math.PI / 2 + (minDeg === 0 ? max : -min));
-  ctx.stroke();
-  if (minDeg > 0) {
-    ctx.beginPath();
-    ctx.arc(CENTER_X, CENTER_Y, DETECTOR_RING_R, Math.PI / 2 + min, Math.PI / 2 + max);
-    ctx.stroke();
-  }
-}
-
 export function drawScene(ctx: CanvasRenderingContext2D, { atoms, goal, impactPm }: DrawSceneOptions): void {
-  const bg = ctx.createRadialGradient(CENTER_X, CENTER_Y, 20, CENTER_X, CENTER_Y, 520);
-  bg.addColorStop(0, '#12283A'); bg.addColorStop(0.65, '#081722'); bg.addColorStop(1, '#03080D');
-  ctx.fillStyle = bg; ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+  // 1. Sky gradient background
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, WORLD_HEIGHT);
+  skyGrad.addColorStop(0, '#87CEEB');
+  skyGrad.addColorStop(0.6, '#B8E4F9');
+  skyGrad.addColorStop(1, '#D4EFF9');
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
 
+  // 2. Fluffy cloud puffs in background
+  const drawCloudPuff = (cx: number, cy: number, scale: number, alpha: number) => {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = '#FFFFFF';
+    const puffs = [
+      [0, 0, 28 * scale], [-22 * scale, 6 * scale, 20 * scale],
+      [22 * scale, 6 * scale, 20 * scale], [-10 * scale, -8 * scale, 22 * scale],
+      [10 * scale, -8 * scale, 22 * scale],
+    ];
+    for (const [px, py, pr] of puffs) {
+      ctx.beginPath();
+      ctx.arc(cx + px, cy + py, pr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  };
+  drawCloudPuff(120, 80, 1.2, 0.6);
+  drawCloudPuff(700, 55, 0.9, 0.5);
+  drawCloudPuff(400, 110, 0.7, 0.4);
+  drawCloudPuff(850, 100, 1.0, 0.45);
+
+  // The top edge is the exact collision plane used by the simulation.
   ctx.save();
-  ctx.strokeStyle = 'rgba(110,231,183,0.055)'; ctx.lineWidth = 1;
-  for (let x = 40; x < WORLD_WIDTH; x += 40) {
-    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, WORLD_HEIGHT); ctx.stroke();
-  }
-  for (let y = 30; y < WORLD_HEIGHT; y += 30) {
-    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD_WIDTH, y); ctx.stroke();
-  }
-  ctx.restore();
-
-  // The renderer and engine use the same canonical angular detector definition.
-  ctx.save(); ctx.lineCap = 'butt';
-  for (const band of DETECTOR_BANDS) {
-    ctx.strokeStyle = band.color; ctx.globalAlpha = band.id === 'GAP' ? 0.2 : 0.48;
-    ctx.lineWidth = band.id === 'GAP' ? 10 : 16;
-    strokeAngleWindow(ctx, band.a0, band.a1);
-    if (band.id !== 'GAP') {
-      const mid = (band.a0 + band.a1) / 2 * Math.PI / 180;
-      const lx = CENTER_X + Math.sin(mid) * (DETECTOR_RING_R + 30);
-      const ly = CENTER_Y + Math.cos(mid) * (DETECTOR_RING_R + 30);
-      ctx.globalAlpha = 0.9; ctx.fillStyle = band.color;
-      ctx.font = '700 10px ui-monospace, monospace'; ctx.textAlign = 'center';
-      ctx.fillText(band.id, lx, ly + 3);
-    }
-  }
-  ctx.globalAlpha = 1;
+  const grass = ctx.createLinearGradient(0, FLOOR_Y, 0, WORLD_HEIGHT);
+  grass.addColorStop(0, '#7CB342'); grass.addColorStop(1, '#33691E');
+  ctx.fillStyle = grass;
+  ctx.fillRect(DETECTOR_MIN_X, FLOOR_Y, DETECTOR_MAX_X - DETECTOR_MIN_X, WORLD_HEIGHT - FLOOR_Y);
+  ctx.fillStyle = '#9CCC65';
+  ctx.fillRect(DETECTOR_MIN_X, FLOOR_Y, DETECTOR_MAX_X - DETECTOR_MIN_X, 12);
+  ctx.strokeStyle = '#33691E'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(DETECTOR_MIN_X, FLOOR_Y);
+  ctx.lineTo(DETECTOR_MAX_X, FLOOR_Y); ctx.stroke();
   if (goal) {
-    ctx.strokeStyle = '#FBBF24'; ctx.shadowColor = '#FBBF24';
-    ctx.shadowBlur = 14; ctx.lineWidth = 7; strokeAngleWindow(ctx, goal.angle.min, goal.angle.max);
+    ctx.fillStyle = '#00C853'; ctx.shadowColor = '#00E676'; ctx.shadowBlur = 10;
+    ctx.fillRect(goal.landing.min, FLOOR_Y, goal.landing.max - goal.landing.min, 12);
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#FFFFFF'; ctx.font = '800 10px ui-monospace, monospace'; ctx.textAlign = 'center';
+    ctx.fillText('SAFE LANDING', (goal.landing.min + goal.landing.max) / 2, FLOOR_Y + 38);
   }
-  ctx.shadowBlur = 0; ctx.restore();
-
-  ctx.save(); ctx.strokeStyle = 'rgba(226,232,240,0.38)'; ctx.fillStyle = '#94A3B8';
-  ctx.font = '9px ui-monospace, monospace'; ctx.textAlign = 'center';
-  for (const deg of [0, 10, 25, 65, 120, 180]) {
-    const rad = deg * Math.PI / 180;
-    for (const sign of deg === 0 || deg === 180 ? [1] : [-1, 1]) {
-      const x0 = CENTER_X + sign * Math.sin(rad) * (DETECTOR_RING_R - 9);
-      const y0 = CENTER_Y + Math.cos(rad) * (DETECTOR_RING_R - 9);
-      const x1 = CENTER_X + sign * Math.sin(rad) * (DETECTOR_RING_R + 9);
-      const y1 = CENTER_Y + Math.cos(rad) * (DETECTOR_RING_R + 9);
-      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
-      if (sign === 1) ctx.fillText(`${deg}°`, x1 + 14, y1 + 3);
+  ctx.fillStyle = '#E8F5E9'; ctx.font = '9px ui-monospace, monospace'; ctx.textAlign = 'center';
+  for (let x = 80; x < DETECTOR_MAX_X; x += 80) {
+    ctx.beginPath(); ctx.moveTo(x, FLOOR_Y + 13); ctx.lineTo(x, FLOOR_Y + 17); ctx.stroke();
+    ctx.fillText(`${x}`, x, FLOOR_Y + 27);
+  }
+  if (goal) {
+    for (const x of [goal.landing.min, goal.landing.max]) {
+      ctx.strokeStyle = '#455A64'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x, FLOOR_Y); ctx.lineTo(x, FLOOR_Y - 16); ctx.stroke();
+      ctx.fillStyle = '#00E676'; ctx.beginPath(); ctx.arc(x, FLOOR_Y - 17, 3, 0, Math.PI * 2); ctx.fill();
     }
+    const poleX = Math.min(DETECTOR_MAX_X - 40, goal.landing.max + 28);
+    ctx.strokeStyle = '#546E7A'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(poleX, FLOOR_Y); ctx.lineTo(poleX, FLOOR_Y - 42); ctx.stroke();
+    ctx.fillStyle = '#FF7043'; ctx.beginPath(); ctx.moveTo(poleX, FLOOR_Y - 42);
+    ctx.lineTo(poleX + 30, FLOOR_Y - 34); ctx.lineTo(poleX, FLOOR_Y - 29); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(poleX + 10, FLOOR_Y - 38); ctx.lineTo(poleX + 10, FLOOR_Y - 33); ctx.stroke();
   }
   ctx.restore();
 
+  // 7. Grumpy Protons with faces and mud zones
   for (const atom of atoms) {
     const cloud = resolveCloudProfile(atom.cloud);
     if (cloud) {
-      const haze = ctx.createRadialGradient(atom.x, atom.y, 4, atom.x, atom.y, cloud.maxR);
-      haze.addColorStop(0, 'rgba(56,189,248,0.04)');
-      haze.addColorStop(cloud.peakR / cloud.maxR, `rgba(56,189,248,${0.26 * cloud.strength})`);
-      haze.addColorStop(1, 'rgba(56,189,248,0)');
-      ctx.fillStyle = haze; ctx.beginPath(); ctx.arc(atom.x, atom.y, cloud.maxR, 0, Math.PI * 2); ctx.fill();
-      ctx.setLineDash([4, 6]); ctx.strokeStyle = 'rgba(125,211,252,0.35)';
-      ctx.beginPath(); ctx.arc(atom.x, atom.y, cloud.peakR, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+      // Mud zone: brown/green swirly gradient
+      const mudGrad = ctx.createRadialGradient(atom.x, atom.y, 10, atom.x, atom.y, cloud.maxR);
+      mudGrad.addColorStop(0, 'rgba(80, 120, 40, 0.06)');
+      mudGrad.addColorStop(cloud.peakR / cloud.maxR, `rgba(100, 140, 50, ${0.22 * cloud.strength})`);
+      mudGrad.addColorStop(0.8, `rgba(60, 100, 30, ${0.07 * cloud.strength})`);
+      mudGrad.addColorStop(1, 'rgba(60, 100, 30, 0)');
+      ctx.fillStyle = mudGrad;
+      ctx.beginPath();
+      ctx.arc(atom.x, atom.y, cloud.maxR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Mud zone border ring (dashed)
+      ctx.save();
+      ctx.setLineDash([6, 8]);
+      ctx.strokeStyle = `rgba(100, 140, 50, ${0.3 * cloud.strength})`;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(atom.x, atom.y, cloud.maxR * 0.75, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
     }
-    const radius = 10 + Math.min(11, Math.sqrt(atom.Z));
-    ctx.fillStyle = '#F59E0B'; ctx.shadowColor = '#FBBF24'; ctx.shadowBlur = 15;
-    ctx.beginPath(); ctx.arc(atom.x, atom.y, radius, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
-    ctx.strokeStyle = '#FDE68A'; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = '#1F2937'; ctx.font = '800 10px ui-monospace, monospace'; ctx.textAlign = 'center';
-    ctx.fillText(`+${atom.Z}`, atom.x, atom.y + 3.5);
+
+    // Proton body
+    const isHeavy = atom.Z > 20;
+    const protonR = isHeavy ? 18 : 12;
+    const bodyColor = isHeavy ? '#E53935' : '#43A047';
+    const darkColor = isHeavy ? '#B71C1C' : '#1B5E20';
+
+    // Glow
+    ctx.shadowColor = isHeavy ? '#FF5252' : '#69F0AE';
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = bodyColor;
+    ctx.beginPath();
+    ctx.arc(atom.x, atom.y, protonR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // Dark border
+    ctx.strokeStyle = darkColor;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Highlight (top-left sheen)
+    const highlightGrad = ctx.createRadialGradient(
+      atom.x - protonR * 0.35, atom.y - protonR * 0.35, 0,
+      atom.x, atom.y, protonR
+    );
+    highlightGrad.addColorStop(0, 'rgba(255,255,255,0.45)');
+    highlightGrad.addColorStop(0.5, 'rgba(255,255,255,0.05)');
+    highlightGrad.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = highlightGrad;
+    ctx.beginPath();
+    ctx.arc(atom.x, atom.y, protonR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Angry eyebrows
+    const eyeOffY = atom.y - protonR * 0.2;
+    const eyeSpacing = protonR * 0.35;
+    ctx.strokeStyle = darkColor;
+    ctx.lineWidth = 1.8;
+    // Left eyebrow (angled down toward center = angry)
+    ctx.beginPath();
+    ctx.moveTo(atom.x - eyeSpacing - protonR * 0.2, eyeOffY - protonR * 0.4);
+    ctx.lineTo(atom.x - eyeSpacing + protonR * 0.15, eyeOffY - protonR * 0.2);
+    ctx.stroke();
+    // Right eyebrow
+    ctx.beginPath();
+    ctx.moveTo(atom.x + eyeSpacing - protonR * 0.15, eyeOffY - protonR * 0.2);
+    ctx.lineTo(atom.x + eyeSpacing + protonR * 0.2, eyeOffY - protonR * 0.4);
+    ctx.stroke();
+
+    // Eyes (small dots)
+    ctx.fillStyle = darkColor;
+    ctx.beginPath(); ctx.arc(atom.x - eyeSpacing, eyeOffY, protonR * 0.13, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(atom.x + eyeSpacing, eyeOffY, protonR * 0.13, 0, Math.PI * 2); ctx.fill();
+
+    // Grumpy frown
+    ctx.strokeStyle = darkColor;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(atom.x, atom.y + protonR * 0.35, protonR * 0.35, Math.PI * 0.15, Math.PI * 0.85);
+    ctx.stroke();
+
+    // Atom label
     if (atom.label) {
-      ctx.fillStyle = '#CBD5E1'; ctx.font = '10px ui-monospace, monospace';
-      ctx.fillText(atom.label, atom.x, atom.y + radius + 15);
+      ctx.fillStyle = 'rgba(20, 40, 70, 0.85)';
+      ctx.font = 'bold 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(atom.label, atom.x, atom.y + protonR + 14);
     }
   }
 
   const gunX = CENTER_X + impactPm;
-  ctx.save(); ctx.strokeStyle = 'rgba(110,231,183,0.42)'; ctx.setLineDash([4, 6]);
+  ctx.save();
+  ctx.fillStyle = '#90A4AE'; ctx.fillRect(CENTER_X - 156, 2, 312, 5);
+  ctx.fillStyle = '#455A64'; ctx.fillRect(gunX - 9, 0, 18, 9);
+  ctx.strokeStyle = 'rgba(0,120,70,0.35)'; ctx.setLineDash([4, 7]);
   ctx.beginPath(); ctx.moveTo(gunX, GUN_Y); ctx.lineTo(gunX, CENTER_Y); ctx.stroke(); ctx.setLineDash([]);
-  ctx.fillStyle = '#334155'; ctx.fillRect(gunX - 13, 3, 26, 26);
-  ctx.strokeStyle = '#6EE7B7'; ctx.lineWidth = 2; ctx.strokeRect(gunX - 13, 3, 26, 26);
-  ctx.fillStyle = '#A7F3D0'; ctx.beginPath(); ctx.arc(gunX, GUN_Y, 5, 0, Math.PI * 2); ctx.fill();
-  ctx.font = '700 9px ui-monospace, monospace'; ctx.textAlign = 'center';
-  ctx.fillText(`${impactPm > 0 ? '+' : ''}${impactPm} pm`, gunX, 51); ctx.restore();
+  drawParachute(ctx, gunX, GUN_Y);
+  ctx.fillStyle = '#1A3A5C'; ctx.font = '700 9px ui-monospace, monospace'; ctx.textAlign = 'center';
+  ctx.fillText(`drop: ${impactPm > 0 ? '+' : ''}${impactPm} pm`, gunX, 51); ctx.restore();
 
   if (goal) {
-    ctx.fillStyle = 'rgba(2,8,15,0.86)'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 1;
+    ctx.fillStyle = 'rgba(255,255,255,0.94)'; ctx.strokeStyle = '#00C853'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.roundRect(14, 12, 275, goal.loss ? 54 : 38, 6); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#FBBF24'; ctx.font = '800 11px ui-monospace, monospace'; ctx.textAlign = 'left';
-    ctx.fillText(`TARGET  |θ| = ${goal.angle.min}–${goal.angle.max}°`, 25, 34);
+    ctx.fillStyle = '#1B5E20'; ctx.font = '800 11px ui-monospace, monospace'; ctx.textAlign = 'left';
+    ctx.fillText(`🪂 SAFE LANDING  x = ${goal.landing.min}–${goal.landing.max}`, 25, 34);
     if (goal.loss) {
-      ctx.fillStyle = '#7DD3FC'; ctx.fillText(`EELS LOSS = ${goal.loss.min}–${goal.loss.max} eV`, 25, 54);
+      ctx.fillStyle = '#1565C0'; ctx.fillText(`AIR DRAG TOLL = ${goal.loss.min}–${goal.loss.max} eV`, 25, 54);
     }
   }
 }

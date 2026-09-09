@@ -1,21 +1,24 @@
 {
   "id": "w1-01",
   "world": 1,
-  "worldName": "1. Deflection",
+  "worldName": "1. First Flight",
   "name": "The Grazing Curve",
-  "brief": "Launch off-axis and curve gently past the gold nucleus into the bright-field detector.",
-  "goalText": "Exit through BF at 0–10°",
+  "brief": "Curve gently past the grumpy proton and land in the green landing bar.",
+  "goalText": "🪂 Reach the Safe Landing Bar (x: 410–510)",
   "atoms": [
     {
       "x": 480,
       "y": 270,
       "Z": 79,
       "cloud": false,
-      "label": "Au · Z=79"
+      "label": "😠 Big Proton"
     }
   ],
   "goal": {
-    "angle": { "min": 0, "max": 10 }
+    "landing": {
+      "min": 410,
+      "max": 510
+    }
   },
   "beam": {
     "minImpact": -150,
@@ -26,5 +29,5 @@
     "defaultEnergy": 100
   },
   "par": 2,
-  "winNote": "Bright-field scattering: a wide pass preserved a small exit angle."
+  "winNote": "🪂 Safe touchdown! Your Happy Electron made it onto the landing bar!"
 }

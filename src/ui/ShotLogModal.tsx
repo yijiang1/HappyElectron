@@ -28,7 +28,7 @@ export const ShotLogModal: React.FC<ShotLogModalProps> = ({ onClose }) => {
       'LevelID',
       'Power_keV',
       'AimOffset_pm',
-      'ScatterAngle_deg',
+      'LandingX',
       'EnergyLoss_eV',
       'TargetZone',
       'Outcome',
@@ -41,7 +41,7 @@ export const ShotLogModal: React.FC<ShotLogModalProps> = ({ onClose }) => {
       log.levelId,
       log.energyKeV,
       log.impactPm,
-      log.exitAngleDeg !== null ? log.exitAngleDeg : 'N/A',
+      log.landingX !== null ? log.landingX : 'N/A',
       log.lossEV,
       log.band,
       log.outcome,
@@ -111,7 +111,7 @@ export const ShotLogModal: React.FC<ShotLogModalProps> = ({ onClose }) => {
               ⚡ FLIGHT LOG & DATA RECORDER
             </div>
             <div style={{ fontSize: 12, color: '#1565C0' }}>
-              Recorded parameters & scattering outcomes for: {state.currentLevelId}
+              Recorded parameters & landing outcomes for: {state.currentLevelId}
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -168,7 +168,7 @@ export const ShotLogModal: React.FC<ShotLogModalProps> = ({ onClose }) => {
                   <th style={{ padding: '6px 8px', color: '#0D47A1' }}>#</th>
                   <th style={{ padding: '6px 8px', color: '#0D47A1' }}>Power (keV)</th>
                   <th style={{ padding: '6px 8px', color: '#0D47A1' }}>Aim Offset (pm)</th>
-                  <th style={{ padding: '6px 8px', color: '#0D47A1' }}>Scatter θ (°)</th>
+                  <th style={{ padding: '6px 8px', color: '#0D47A1' }}>Landing X</th>
                   <th style={{ padding: '6px 8px', color: '#0D47A1' }}>Energy Loss (eV)</th>
                   <th style={{ padding: '6px 8px', color: '#0D47A1' }}>Zone</th>
                   <th style={{ padding: '6px 8px', color: '#0D47A1' }}>Outcome</th>
@@ -189,7 +189,7 @@ export const ShotLogModal: React.FC<ShotLogModalProps> = ({ onClose }) => {
                       {log.impactPm > 0 ? `+${log.impactPm}` : log.impactPm}
                     </td>
                     <td style={{ padding: '6px 8px', color: '#1A3A5C' }}>
-                      {log.exitAngleDeg !== null ? `${log.exitAngleDeg}°` : '—'}
+                      {log.landingX !== null ? `${log.landingX}` : '—'}
                     </td>
                     <td style={{ padding: '6px 8px', color: '#1A3A5C' }}>{log.lossEV}</td>
                     <td style={{ padding: '6px 8px', fontWeight: 600, color: '#1A3A5C' }}>{log.band}</td>

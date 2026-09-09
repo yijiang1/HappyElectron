@@ -412,7 +412,7 @@ export const Sandbox: React.FC = () => {
             }}
           >
             <Play size={18} fill="#FFF" />
-            {isFiring ? 'ELECTRON IN FLIGHT…' : 'FIRE ELECTRON'}
+            {isFiring ? '🪂 PARACHUTE IN FLIGHT…' : '🪂 DROP ELECTRON!'}
           </button>
 
           <div
@@ -437,16 +437,16 @@ export const Sandbox: React.FC = () => {
               ) : (
                 <div>
                   <div>
-                    scatter:&nbsp;
+                    landing x:&nbsp;
                     <strong style={{ color: '#FFF' }}>
-                      {activeResult.exitAbsAngleDeg !== null
-                        ? `${Math.round(activeResult.exitAbsAngleDeg * 10) / 10}°`
+                      {activeResult.landingX !== null
+                        ? `${Math.round(activeResult.landingX * 10) / 10}`
                         : '—'}
                     </strong>
                     &nbsp;→ <span style={{ color: '#FFD700' }}>{activeResult.band}</span>
                   </div>
                   <div>
-                    energy loss:&nbsp;&nbsp;
+                    air drag toll:&nbsp;&nbsp;
                     <strong style={{ color: '#FFF' }}>
                       {Math.round(activeResult.lossEV * 10) / 10} eV
                     </strong>

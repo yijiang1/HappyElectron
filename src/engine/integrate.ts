@@ -3,8 +3,9 @@ import {
   WORLD_WIDTH,
   WORLD_HEIGHT,
   CENTER_X,
-  CENTER_Y,
-  DETECTOR_RING_R,
+  FLOOR_Y,
+  DETECTOR_MIN_X,
+  DETECTOR_MAX_X,
   COULOMB_A,
   SOFT2,
   V0,
@@ -38,6 +39,7 @@ export function simulateShot(
   let loss = 0;
   let steps = 0;
   let outcome: Outcome = 'trapped';
+  let landingX: number | null = null;
 
   // Pre-resolve atom clouds and bounds for performance
   const preppedAtoms = scene.atoms.map((atom) => {
@@ -109,25 +111,18 @@ export function simulateShot(
       break;
     }
 
-    const prevRingR2 = (prevPx - CENTER_X) ** 2 + (prevPy - CENTER_Y) ** 2;
-    const ringR2 = (px - CENTER_X) ** 2 + (py - CENTER_Y) ** 2;
-    const crossedDetector = steps > 1 && prevRingR2 < DETECTOR_RING_R ** 2 && ringR2 >= DETECTOR_RING_R ** 2;
+    // Intersect the downward integration segment with the finite flat surface.
+    const floorT = py > prevPy ? (FLOOR_Y - prevPy) / (py - prevPy) : -1;
+    const floorX = prevPx + floorT * (px - prevPx);
+    const crossedDetector = floorT >= 0 && floorT <= 1 &&
+      floorX >= DETECTOR_MIN_X && floorX <= DETECTOR_MAX_X;
     const escapedBounds = px < minX || px > maxX || py < minY || py > maxY;
     if (crossedDetector || escapedBounds) {
       outcome = 'exited';
       if (crossedDetector) {
-        // Intersect the final integration segment with the canonical detector circle.
-        const sx = px - prevPx;
-        const sy = py - prevPy;
-        const ox = prevPx - CENTER_X;
-        const oy = prevPy - CENTER_Y;
-        const qa = sx * sx + sy * sy;
-        const qb = 2 * (ox * sx + oy * sy);
-        const qc = ox * ox + oy * oy - DETECTOR_RING_R * DETECTOR_RING_R;
-        const discriminant = Math.max(0, qb * qb - 4 * qa * qc);
-        const t = Math.max(0, Math.min(1, (-qb + Math.sqrt(discriminant)) / (2 * qa || 1)));
-        px = prevPx + t * sx;
-        py = prevPy + t * sy;
+        px = floorX;
+        py = FLOOR_Y;
+        landingX = px;
       } else if (py >= maxY && py > prevPy) {
         const t = (maxY - prevPy) / (py - prevPy);
         px = prevPx + t * (px - prevPx);
@@ -210,40 +205,15 @@ export function simulateShot(
   const finalSpeed = Math.hypot(vx, vy);
   const flightTime = steps * SIM_DT;
 
-  let exitAngleDeg: number | null = null;
-  let exitAbsAngleDeg: number | null = null;
-
-  if (outcome === 'exited') {
-    // The angular detector's physical hit position is authoritative. Measuring
-    // from the downward beam axis guarantees that classification and drawing
-    // describe the same geometry.
-    const radialX = px - CENTER_X;
-    const radialY = py - CENTER_Y;
-    exitAbsAngleDeg = Math.atan2(Math.abs(radialX), radialY) * 180 / Math.PI;
-    exitAngleDeg = Math.sign(radialX || vx || 1) * exitAbsAngleDeg;
-  }
-
-  const evaluation = evaluateGoal(outcome, exitAbsAngleDeg, loss, goal);
-  const marker = computeExitMarker(
-    outcome,
-    px,
-    py,
-    evaluation.hit,
-    exitAbsAngleDeg,
-    exitAngleDeg,
-    evaluation.targetMatch,
-    evaluation.lossMatch,
-    loss,
-    evaluation.band
-  );
+  const evaluation = evaluateGoal(outcome, landingX, loss, goal);
+  const marker = computeExitMarker(outcome, px, py, evaluation, loss);
   const band = evaluation.band;
 
   return {
     trail,
     speeds,
     losses,
-    exitAngleDeg,
-    exitAbsAngleDeg,
+    landingX,
     lossEV: loss,
     outcome,
     flightTime,

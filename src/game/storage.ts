@@ -1,10 +1,9 @@
 import { GameSettings, LevelRecord } from './types';
 
 const SETTINGS_KEY = 'happy_electron_settings_v1';
-// Angular-detector campaign data is intentionally versioned separately from
-// the former landing-bar campaign; old wins and band names are not equivalent.
-const RECORDS_KEY = 'cross_section_records_v2';
-const CURRENT_LEVEL_KEY = 'cross_section_current_level_v2';
+// Flat-surface goals use separate records from earlier campaigns.
+const RECORDS_KEY = 'cross_section_records_v3';
+const CURRENT_LEVEL_KEY = 'cross_section_current_level_v3';
 
 export const DEFAULT_SETTINGS: GameSettings = {
   audioMuted: false,

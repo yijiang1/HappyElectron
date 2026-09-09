@@ -1,10 +1,10 @@
 {
   "id": "w2-02",
   "world": 2,
-  "worldName": "2. Geometry",
+  "worldName": "2. Proton Village",
   "name": "The Slalom",
-  "brief": "Launch from the right and slalom between alternating nuclei into HAADF.",
-  "goalText": "Exit through HAADF at 25–65°",
+  "brief": "Launch from the right and weave past the grumpy protons to land on the left.",
+  "goalText": "🪂 Reach the Safe Landing Bar (x: 340–450)",
   "atoms": [
     {
       "x": 440,
@@ -21,7 +21,12 @@
       "label": "😠 Proton Right"
     }
   ],
-  "goal": { "angle": { "min": 25, "max": 65 } },
+  "goal": {
+    "landing": {
+      "min": 340,
+      "max": 450
+    }
+  },
   "beam": {
     "minImpact": 40,
     "maxImpact": 150,
@@ -31,5 +36,5 @@
     "defaultEnergy": 100
   },
   "par": 4,
-  "winNote": "Opposing pulls produced a high-angle compound trajectory."
+  "winNote": "🪂 Safe touchdown! Your Happy Electron made it onto the landing bar!"
 }

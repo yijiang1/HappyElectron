@@ -25,16 +25,8 @@ export interface BeamParams {
 
 export type Outcome = 'exited' | 'absorbed' | 'trapped';
 
-export interface DetectorBand {
-  id: string;
-  a0: number;
-  a1: number;
-  label: string;
-  color: string;
-}
-
 export interface Goal {
-  angle: { min: number; max: number };
+  landing: { min: number; max: number };
   loss?: { min: number; max: number };
 }
 
@@ -42,7 +34,6 @@ export interface ShotEvaluation {
   hit: boolean;
   targetMatch: boolean;
   lossMatch: boolean;
-  angleMatch?: boolean;
   band: string;
 }
 
@@ -54,20 +45,17 @@ export interface ExitMarker {
   lossMatch?: boolean;
   lossEV?: number;
   band?: string;
-  angleDeg?: number;
-  signedAngleDeg?: number;
 }
 
 export interface ShotResult {
   trail: Float32Array;          // Interleaved [x0, y0, x1, y1, ...]
   speeds: Float32Array;         // Speed at each recorded point (for audio synthesis)
   losses: Float32Array;         // Cumulative loss at each recorded point
-  exitAngleDeg: number | null;  // Signed detector angle in degrees (-180 to 180)
-  exitAbsAngleDeg: number | null;// |exitAngleDeg| (0 to 180)
+  landingX: number | null;     // Position on the flat surface; null if it was missed
   lossEV: number;               // Accumulated energy loss in eV
   outcome: Outcome;
   flightTime: number;           // Total sim seconds elapsed
-  band: string;                 // Detector band id, e.g. BF, ADF, HAADF, BSD, gap
+  band: string;                 // Surface result: TARGET, SURFACE, MISS, absorbed, or trapped
   evaluation?: ShotEvaluation;
   marker: ExitMarker | null;
   finalVx: number;

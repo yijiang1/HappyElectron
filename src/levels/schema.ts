@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { DETECTOR_MIN_X, DETECTOR_MAX_X } from '../engine/constants';
 
 export const CloudProfileSchema = z.object({
   peakR: z.number().default(70),
@@ -16,10 +17,10 @@ export const AtomSchema = z.object({
 });
 
 export const GoalSchema = z.object({
-  angle: z.object({
-    min: z.number().min(0).max(180),
-    max: z.number().min(0).max(180),
-  }).refine((window) => window.min <= window.max, 'angle.min must be <= angle.max'),
+  landing: z.object({
+    min: z.number().min(DETECTOR_MIN_X).max(DETECTOR_MAX_X),
+    max: z.number().min(DETECTOR_MIN_X).max(DETECTOR_MAX_X),
+  }).refine((window) => window.min <= window.max, 'landing.min must be <= landing.max'),
   loss: z
     .object({
       min: z.number(),

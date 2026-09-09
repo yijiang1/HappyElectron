@@ -1,62 +1,62 @@
 import { describe, expect, it } from 'vitest';
 import { drawScene } from '../src/render/draw/scene';
 import { simulateShot } from '../src/engine/integrate';
-import { CENTER_X, CENTER_Y, DETECTOR_RING_R, WORLD_HEIGHT, WORLD_WIDTH } from '../src/engine/constants';
+import { evaluateGoal } from '../src/engine/goals';
+import { CENTER_X, FLOOR_Y, DETECTOR_MIN_X, DETECTOR_MAX_X, WORLD_HEIGHT, WORLD_WIDTH } from '../src/engine/constants';
 import { LEVELS } from '../src/levels';
 
-// Capture the actual canvas arcs so this checks rendering against simulation.
-function targetArcs(goal: { angle: { min: number; max: number } }) {
-  const arcs: { start: number; end: number }[] = [];
-  const context = new Proxy({ strokeStyle: '', lineWidth: 1 }, {
-    get(target, key) {
-      if (key === 'arc') return (x: number, y: number, radius: number, start: number, end: number) => {
-        if (target.strokeStyle === '#FBBF24' && target.lineWidth === 7 &&
-            x === CENTER_X && y === CENTER_Y && radius === DETECTOR_RING_R) {
-          arcs.push({ start, end });
-        }
-      };
-      if (key === 'createRadialGradient') return () => ({ addColorStop() {} });
-      return Reflect.get(target, key) ?? (() => {});
-    },
-  }) as unknown as CanvasRenderingContext2D;
-  drawScene(context, { atoms: [], impactPm: 0, goal });
-  return arcs;
-}
+const bounds = { w: WORLD_WIDTH, h: WORLD_HEIGHT };
 
-function contains(arcs: ReturnType<typeof targetArcs>, x: number, y: number) {
-  let angle = Math.atan2(y - CENTER_Y, x - CENTER_X);
-  if (angle < -Math.PI / 2) angle += Math.PI * 2;
-  return arcs.some(({ start, end }) => angle >= start - 1e-10 && angle <= end + 1e-10);
-}
+describe('Flat landing surface', () => {
+  it('scores the exact target edges and rejects points just outside them', () => {
+    const goal = { landing: { min: 410, max: 510 } };
+    for (const x of [410, 450, 510]) expect(evaluateGoal('exited', x, 0, goal).hit).toBe(true);
+    for (const x of [409.999, 510.001, null]) expect(evaluateGoal('exited', x, 0, goal).hit).toBe(false);
+    expect(evaluateGoal('exited', 450, 15, { ...goal, loss: { min: 0, max: 10 } }).hit).toBe(false);
+    expect(evaluateGoal('absorbed', 450, 60, goal).hit).toBe(false);
+    expect(evaluateGoal('trapped', 450, 0, goal).hit).toBe(false);
+  });
 
-describe('Visible detector target', () => {
-  it.each([0, 10])('draws both sides of an absolute angle window starting at %s°', (min) => {
-    const arcs = targetArcs({ angle: { min, max: min + 10 } });
-    for (const degrees of [-25, -15, -5, 0, 5, 15, 25]) {
-      const radians = degrees * Math.PI / 180;
-      expect(contains(arcs,
-        CENTER_X + Math.sin(radians) * DETECTOR_RING_R,
-        CENTER_Y + Math.cos(radians) * DETECTOR_RING_R,
-      )).toBe(Math.abs(degrees) >= min && Math.abs(degrees) <= min + 10);
+  it('clips the electron and trail exactly to the top of the strip', () => {
+    for (const x of [DETECTOR_MIN_X, 410, 450, 510, DETECTOR_MAX_X]) {
+      const shot = simulateShot({ atoms: [], bounds }, { energyKeV: 100, impactPm: x - CENTER_X });
+      expect(shot.landingX).toBeCloseTo(x, 8);
+      expect(shot.marker?.y).toBe(FLOOR_Y);
+      expect(shot.marker?.hit).toBe(true);
+      expect(shot.trail[shot.trail.length - 1]).toBe(FLOOR_Y);
+      for (let i = 1; i < shot.trail.length; i += 2) expect(shot.trail[i]).toBeLessThanOrEqual(FLOOR_Y);
     }
   });
 
-  it('matches first-level hit scoring to the visible target on either side', () => {
-    const level = LEVELS.find((entry) => entry.id === 'w1-01')!;
-    const arcs = targetArcs(level.goal);
-    let hits = 0;
-    let misses = 0;
-    for (const impactPm of [-120, -80, -74, -40, 40, 74, 80, 120]) {
-      const shot = simulateShot(
-        { atoms: level.atoms, bounds: { w: WORLD_WIDTH, h: WORLD_HEIGHT } },
-        { energyKeV: 40, impactPm }, level.goal,
-      );
-      expect(shot.marker).not.toBeNull();
-      const marker = shot.marker!;
-      expect(contains(arcs, marker.x, marker.y)).toBe(marker.hit);
-      if (marker.hit) hits++; else misses++;
+  it('does not count an arena exit outside the finite strip as a hit, even without a goal', () => {
+    for (const x of [DETECTOR_MIN_X - 1, DETECTOR_MAX_X + 1]) {
+      const shot = simulateShot({ atoms: [], bounds }, { energyKeV: 100, impactPm: x - CENTER_X });
+      expect(shot.outcome).toBe('exited');
+      expect(shot.landingX).toBeNull();
+      expect(shot.marker?.hit).toBe(false);
     }
-    expect(hits).toBeGreaterThan(0);
-    expect(misses).toBeGreaterThan(0);
+  });
+
+  it('matches the drawn target rectangle to scoring for every level', () => {
+    for (const level of LEVELS) {
+      const rectangles: number[][] = [];
+      const context = new Proxy({ fillStyle: '' }, {
+        get(target, key) {
+          if (key === 'fillRect') return (...rect: number[]) => {
+            if (target.fillStyle === '#00C853') rectangles.push(rect);
+          };
+          if (key === 'createRadialGradient' || key === 'createLinearGradient') return () => ({ addColorStop() {} });
+          return Reflect.get(target, key) ?? (() => {});
+        },
+      }) as unknown as CanvasRenderingContext2D;
+      drawScene(context, { atoms: [], impactPm: 0, goal: level.goal });
+      expect(rectangles).toEqual([[level.goal.landing.min, FLOOR_Y, level.goal.landing.max - level.goal.landing.min, 12]]);
+      const [left, , width] = rectangles[0];
+      for (const impactPm of [-120, -80, -17, 17, 80, 120]) {
+        const shot = simulateShot({ atoms: level.atoms, bounds }, { energyKeV: 100, impactPm }, level.goal);
+        const visiblyOnTarget = shot.landingX !== null && shot.landingX >= left && shot.landingX <= left + width;
+        expect(shot.evaluation?.targetMatch).toBe(visiblyOnTarget);
+      }
+    }
   });
 });
