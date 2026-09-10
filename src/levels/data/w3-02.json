@@ -3,8 +3,8 @@
   "world": 3,
   "worldName": "3. Mud Swamp",
   "name": "Double Mud Hazard",
-  "brief": "Navigate two mud clouds and land on landing bar with 15–50 eV loss.",
-  "goalText": "🪂 Reach the Safe Landing Bar (x: 420–530) · Air drag toll: 15–50 eV",
+  "brief": "Two clouds accumulate loss along the path. Compare the measured loss as you change energy, then adjust the impact parameter.",
+  "goalText": "🪂 Reach the Safe Landing Bar (x: 463–489) · Energy loss: 15–50 eV",
   "atoms": [
     {
       "x": 440,
@@ -22,23 +22,23 @@
     }
   ],
   "goal": {
+    "landing": {
+      "min": 463,
+      "max": 489
+    },
     "loss": {
       "min": 15,
       "max": 50
-    },
-    "landing": {
-      "min": 420,
-      "max": 530
     }
   },
   "beam": {
     "minImpact": -150,
     "maxImpact": -50,
-    "defaultImpact": -80,
+    "defaultImpact": -110,
     "minEnergy": 80,
     "maxEnergy": 250,
-    "defaultEnergy": 180
+    "defaultEnergy": 165
   },
   "par": 4,
-  "winNote": "🪂 Safe touchdown! Your Happy Electron made it onto the landing bar!"
+  "winNote": "🪂 Safe touchdown! Cloud losses add along the path through both regions."
 }

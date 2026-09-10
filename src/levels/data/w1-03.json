@@ -3,8 +3,8 @@
   "world": 1,
   "worldName": "1. First Flight",
   "name": "Castle Flank Shot",
-  "brief": "Use a close pass to bend the parachuting electron toward the distant landing bar.",
-  "goalText": "🪂 Reach the Safe Landing Bar (x: 550–820)",
+  "brief": "At high energy, the electron bends too little even on a close pass. Reduce the energy, then fine-tune the impact parameter.",
+  "goalText": "🪂 Reach the Safe Landing Bar (x: 636–735)",
   "atoms": [
     {
       "x": 480,
@@ -16,18 +16,18 @@
   ],
   "goal": {
     "landing": {
-      "min": 550,
-      "max": 820
+      "min": 636,
+      "max": 735
     }
   },
   "beam": {
     "minImpact": -30,
     "maxImpact": 30,
-    "defaultImpact": -10,
+    "defaultImpact": 20,
     "minEnergy": 40,
-    "maxEnergy": 120,
-    "defaultEnergy": 80
+    "maxEnergy": 160,
+    "defaultEnergy": 155
   },
   "par": 3,
-  "winNote": "🪂 Safe touchdown! Your Happy Electron made it onto the landing bar!"
+  "winNote": "🪂 Safe touchdown! Lower-energy electrons can bend more strongly in the same attractive field."
 }

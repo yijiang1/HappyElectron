@@ -21,9 +21,10 @@ describe('Level Solvability Suite', () => {
       const minImpact = level.beam?.minImpact ?? -150;
       const maxImpact = level.beam?.maxImpact ?? 150;
 
-      // Grid sweep within allowed level constraints
-      for (let energy = minEnergy; energy <= maxEnergy; energy += 10) {
-        for (let impact = minImpact; impact <= maxImpact; impact += 5) {
+      // Sweep actual selectable controls. Narrower puzzles no longer need 40
+      // solutions on the old coarse 10-keV / 5-pm grid.
+      for (let energy = minEnergy; energy <= maxEnergy; energy += level.beam?.energyStep ?? 5) {
+        for (let impact = minImpact; impact <= maxImpact; impact += level.beam?.impactStep ?? 1) {
           const res = simulateShot(
             scene,
             { energyKeV: energy, impactPm: impact },

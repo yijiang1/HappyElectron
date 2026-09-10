@@ -3,8 +3,8 @@
   "world": 4,
   "worldName": "4. Mixed Neighborhood",
   "name": "Find the Hidden Boss",
-  "brief": "Use the strongest grumpy proton to bend your path toward the landing bar on the left.",
-  "goalText": "🪂 Reach the Safe Landing Bar (x: 420–500)",
+  "brief": "The central nucleus dominates the scattering. The narrow detector window rewards small adjustments after finding a useful energy.",
+  "goalText": "🪂 Reach the Safe Landing Bar (x: 453–468)",
   "atoms": [
     {
       "x": 380,
@@ -30,8 +30,8 @@
   ],
   "goal": {
     "landing": {
-      "min": 420,
-      "max": 500
+      "min": 453,
+      "max": 468
     }
   },
   "beam": {
@@ -39,9 +39,9 @@
     "maxImpact": 140,
     "defaultImpact": 60,
     "minEnergy": 60,
-    "maxEnergy": 250,
-    "defaultEnergy": 100
+    "maxEnergy": 300,
+    "defaultEnergy": 140
   },
-  "par": 4,
-  "winNote": "🪂 Safe touchdown! Your Happy Electron made it onto the landing bar!"
+  "par": 5,
+  "winNote": "🪂 Safe touchdown! The strongest nucleus dominates, but the smaller charges still perturb the path."
 }

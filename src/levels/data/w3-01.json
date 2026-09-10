@@ -3,8 +3,8 @@
   "world": 3,
   "worldName": "3. Mud Swamp",
   "name": "The Mud Toll",
-  "brief": "Cross the mud cloud and land on landing bar while losing 10–40 eV.",
-  "goalText": "🪂 Reach the Safe Landing Bar (x: 420–520) · Air drag toll: 10–40 eV",
+  "brief": "The electron cloud adds energy loss. Faster electrons generally lose less energy; match both the detector target and the loss window.",
+  "goalText": "🪂 Reach the Safe Landing Bar (x: 461–481) · Energy loss: 10–40 eV",
   "atoms": [
     {
       "x": 480,
@@ -15,13 +15,13 @@
     }
   ],
   "goal": {
+    "landing": {
+      "min": 461,
+      "max": 481
+    },
     "loss": {
       "min": 10,
       "max": 40
-    },
-    "landing": {
-      "min": 420,
-      "max": 520
     }
   },
   "beam": {
@@ -33,5 +33,5 @@
     "defaultEnergy": 140
   },
   "par": 4,
-  "winNote": "🪂 Safe touchdown! Your Happy Electron made it onto the landing bar!"
+  "winNote": "🪂 Safe touchdown! Landing position and energy loss measure different parts of the interaction."
 }

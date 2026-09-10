@@ -3,8 +3,8 @@
   "world": 4,
   "worldName": "4. Mixed Neighborhood",
   "name": "Little & Big Proton",
-  "brief": "A small and a large grumpy proton pull with different strengths. Aim for the landing bar.",
-  "goalText": "🪂 Reach the Safe Landing Bar (x: 520–640)",
+  "brief": "The larger nuclear charge pulls more strongly. Use energy to control that deflection and impact parameter to choose the route.",
+  "goalText": "🪂 Reach the Safe Landing Bar (x: 568–593)",
   "atoms": [
     {
       "x": 420,
@@ -23,18 +23,18 @@
   ],
   "goal": {
     "landing": {
-      "min": 520,
-      "max": 640
+      "min": 568,
+      "max": 593
     }
   },
   "beam": {
     "minImpact": -140,
     "maxImpact": 20,
-    "defaultImpact": 0,
+    "defaultImpact": -60,
     "minEnergy": 60,
     "maxEnergy": 250,
-    "defaultEnergy": 100
+    "defaultEnergy": 190
   },
-  "par": 3,
-  "winNote": "🪂 Safe touchdown! Your Happy Electron made it onto the landing bar!"
+  "par": 5,
+  "winNote": "🪂 Safe touchdown! A greater nuclear charge produces a stronger attractive force."
 }

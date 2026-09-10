@@ -3,8 +3,8 @@
   "world": 1,
   "worldName": "1. First Flight",
   "name": "The Grazing Curve",
-  "brief": "Curve gently past the grumpy proton and land in the green landing bar.",
-  "goalText": "🪂 Reach the Safe Landing Bar (x: 410–510)",
+  "brief": "Begin with the impact parameter: moving closer to the nucleus usually produces a stronger bend. Watch where the electron reaches the detector.",
+  "goalText": "🪂 Reach the Safe Landing Bar (x: 429–493)",
   "atoms": [
     {
       "x": 480,
@@ -16,8 +16,8 @@
   ],
   "goal": {
     "landing": {
-      "min": 410,
-      "max": 510
+      "min": 429,
+      "max": 493
     }
   },
   "beam": {
@@ -29,5 +29,5 @@
     "defaultEnergy": 100
   },
   "par": 2,
-  "winNote": "🪂 Safe touchdown! Your Happy Electron made it onto the landing bar!"
+  "winNote": "🪂 Safe touchdown! A closer encounter changes the scattering angle. Your detector position records that change."
 }

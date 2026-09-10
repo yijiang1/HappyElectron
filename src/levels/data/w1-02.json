@@ -3,8 +3,8 @@
   "world": 1,
   "worldName": "1. First Flight",
   "name": "Treehouse Crossing",
-  "brief": "Adjust your drop position and energy to land farther to the right.",
-  "goalText": "🪂 Reach the Safe Landing Bar (x: 500–620)",
+  "brief": "A more distant target requires a stronger deflection. Compare a closer pass with a lower-energy shot.",
+  "goalText": "🪂 Reach the Safe Landing Bar (x: 483–637)",
   "atoms": [
     {
       "x": 480,
@@ -16,18 +16,18 @@
   ],
   "goal": {
     "landing": {
-      "min": 500,
-      "max": 620
+      "min": 483,
+      "max": 637
     }
   },
   "beam": {
     "minImpact": -150,
     "maxImpact": -30,
-    "defaultImpact": -50,
+    "defaultImpact": -100,
     "minEnergy": 40,
     "maxEnergy": 200,
     "defaultEnergy": 100
   },
   "par": 3,
-  "winNote": "🪂 Safe touchdown! Your Happy Electron made it onto the landing bar!"
+  "winNote": "🪂 Safe touchdown! Both impact parameter and incident energy control the deflection."
 }

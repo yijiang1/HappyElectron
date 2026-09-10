@@ -15,6 +15,7 @@ const results: {
   world: number;
   winningCells: number;
   percent: string;
+  winRate: number;
   status: string;
 }[] = [];
 
@@ -61,16 +62,18 @@ for (const level of LEVELS) {
     world: level.world,
     winningCells: winCount,
     percent: `${pct}%`,
+    winRate: winCount / totalGridPoints,
     status,
   });
 }
 
-console.table(results);
+console.table(results.map(({ winRate, ...result }) => result));
 
 const allPassed = results.every((r) => r.winningCells >= 40);
-if (allPassed) {
-  console.log('\n✓ All levels verified solvable with comfortable parameter margins!\n');
+const increasingDifficulty = results.every((r, i) => i === 0 || r.winRate < results[i - 1].winRate * 0.9);
+if (allPassed && increasingDifficulty) {
+  console.log('\n✓ All levels are solvable and winning fractions decrease throughout the campaign!\n');
 } else {
-  console.error('\n✗ Some levels have narrow or zero solution spaces. Tune goals in data JSONs.\n');
+  console.error('\n✗ Some levels have narrow solution spaces or a difficulty reversal. Tune goals in data JSONs.\n');
   process.exit(1);
 }

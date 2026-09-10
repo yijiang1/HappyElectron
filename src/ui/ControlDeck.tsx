@@ -2,25 +2,16 @@ import React from 'react';
 import { useGame } from '../game/store';
 import { LEVELS } from '../levels';
 import { sound } from '../audio/sound';
-import { Play as PlayIcon, Lightbulb, CheckCircle2, ChevronRight, Zap } from 'lucide-react';
-import { LevelSolution } from '../engine/solution';
+import { Play as PlayIcon, ChevronRight, Zap } from 'lucide-react';
 
 interface ControlDeckProps {
   onFire: () => void;
   currentLiveLoss?: number;
-  solution: LevelSolution | null;
-  showSolutionGuide: boolean;
-  onToggleSolutionGuide: () => void;
-  onApplySolution: () => void;
 }
 
 export const ControlDeck: React.FC<ControlDeckProps> = ({
   onFire,
   currentLiveLoss = 0,
-  solution,
-  showSolutionGuide,
-  onToggleSolutionGuide,
-  onApplySolution,
 }) => {
   const { state, dispatch } = useGame();
   const { energy, impact, isFiring, activeResult, currentLevelId } = state;
@@ -36,7 +27,7 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
   const maxImpact = currentLvl.beam?.maxImpact ?? 150;
   const impactStep = currentLvl.beam?.impactStep ?? 1;
 
-  const isHit = activeResult?.marker?.hit;
+  const isHit = !isFiring && activeResult?.marker?.hit;
 
   const handleEnergyChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     dispatch({ type: 'SET_ENERGY', energy: Number(e.target.value) });
@@ -195,6 +186,7 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
             </button>
             <input
               type="range"
+              aria-label="Incident energy"
               min={minEnergy}
               max={maxEnergy}
               step={energyStep}
@@ -226,7 +218,7 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 }}>
             <span style={{ fontSize: 12, fontWeight: 800, color: '#1E293B' }}>
-              🎯 DROP POSITION
+              🎯 DROP POSITION / IMPACT PARAMETER
             </span>
             <span
               style={{
@@ -261,6 +253,7 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
             </button>
             <input
               type="range"
+              aria-label="Impact parameter"
               min={minImpact}
               max={maxImpact}
               step={impactStep}
@@ -292,65 +285,13 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
         </div>
       </div>
 
-      {/* 4. Solution Guide Hint Station */}
-      {solution && (
-        <div
-          style={{
-            background: '#F0FDFA',
-            border: '1px solid #99F6E4',
-            borderRadius: 7,
-            padding: '7px 10px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 6,
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11.5, color: '#0F766E' }}>
-            <Lightbulb size={14} color="#0D9488" />
-            <span>
-              <strong>Hint:</strong> {solution.energyKeV} keV @ {solution.impactPm > 0 ? `+${solution.impactPm}` : solution.impactPm} pm
-            </span>
-          </div>
-          <div style={{ display: 'flex', gap: 4 }}>
-            <button
-              onClick={onToggleSolutionGuide}
-              style={{
-                background: showSolutionGuide ? '#0F766E' : '#FFFFFF',
-                color: showSolutionGuide ? '#FFFFFF' : '#0F766E',
-                border: '1px solid #0F766E',
-                borderRadius: 4,
-                padding: '2px 6px',
-                fontSize: 10.5,
-                fontWeight: 700,
-                cursor: 'pointer',
-              }}
-            >
-              {showSolutionGuide ? 'Hide Line' : 'Guide Line'}
-            </button>
-            <button
-              onClick={onApplySolution}
-              style={{
-                background: '#14B8A6',
-                color: '#FFFFFF',
-                border: 'none',
-                borderRadius: 4,
-                padding: '2px 8px',
-                fontSize: 10.5,
-                fontWeight: 800,
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 3,
-              }}
-            >
-              <CheckCircle2 size={11} /> Auto-Set
-            </button>
-          </div>
-        </div>
-      )}
+      <div style={{ background: '#EFF6FF', border: '1px solid #BFDBFE', borderRadius: 7, padding: '9px 11px', fontSize: 12, lineHeight: 1.5 }}>
+        <strong>Scattering clue</strong>
+        <div>{currentLvl.brief}</div>
+        <div style={{ color: '#526B84', marginTop: 4 }}>Change one control at a time. Compare the new path with your previous trails.</div>
+      </div>
 
-      {/* 5. Compact Flight Terminal & Result Readout */}
+      {/* Feedback describes the experiment without revealing a winning setting. */}
       <div
         style={{
           fontFamily: 'ui-monospace, monospace',
@@ -370,7 +311,7 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
           <div>
             <div style={{ color: '#4ADE80', fontWeight: 800 }}>► 🪂 PARACHUTE IN FLIGHT</div>
             <div style={{ color: '#94A3B8', marginTop: 2 }}>
-              Air drag toll: {Math.round(currentLiveLoss * 10) / 10} eV
+              Energy lost in the cloud: {Math.round(currentLiveLoss * 10) / 10} eV
             </div>
           </div>
         ) : activeResult ? (
@@ -422,6 +363,18 @@ export const ControlDeck: React.FC<ControlDeckProps> = ({
           </div>
         )}
       </div>
+      {isHit && <p style={{ margin: 0, fontSize: 12, color: '#1B5E20', lineHeight: 1.5 }}>{currentLvl.winNote}</p>}
+      {!!state.levelRecords[currentLevelId]?.shotLogs.length && (
+        <div style={{ fontSize: 11, color: '#334155' }}>
+          <strong>Recent experiments</strong>
+          <table style={{ width: '100%', marginTop: 5, borderCollapse: 'collapse', textAlign: 'right' }}>
+            <thead><tr><th>keV</th><th>Position</th><th>Landing x</th><th>Loss eV</th><th>Result</th></tr></thead>
+            <tbody>{state.levelRecords[currentLevelId].shotLogs.slice(-3).reverse().map(shot => (
+              <tr key={shot.id}><td>{shot.energyKeV}</td><td>{shot.impactPm}</td><td>{shot.landingX ?? 'Miss'}</td><td>{shot.lossEV}</td><td>{shot.hit ? 'Hit' : 'Retry'}</td></tr>
+            ))}</tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 };

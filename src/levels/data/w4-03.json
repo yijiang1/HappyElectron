@@ -2,9 +2,9 @@
   "id": "w4-03",
   "world": 4,
   "worldName": "4. Mixed Neighborhood",
-  "name": "Featherweight Mud",
-  "brief": "The small grumpy proton gives a gentle pull. Land on the right with at most 15 eV loss.",
-  "goalText": "🪂 Reach the Safe Landing Bar (x: 570–650) · Air drag toll: 0–15 eV",
+  "name": "The Final Mud Gauntlet",
+  "brief": "Combine charge strength and cloud loss: reach the narrow target while losing 20–35 eV. Use your last shots to tune both controls.",
+  "goalText": "🪂 Reach the Safe Landing Bar (x: 584–596) · Energy loss: 20–35 eV",
   "atoms": [
     {
       "x": 480,
@@ -12,26 +12,33 @@
       "Z": 6,
       "cloud": true,
       "label": "🙂 Light Muddy"
+    },
+    {
+      "x": 550,
+      "y": 330,
+      "Z": 79,
+      "cloud": true,
+      "label": "💧 Big Muddy"
     }
   ],
   "goal": {
-    "loss": {
-      "min": 0,
-      "max": 15
-    },
     "landing": {
-      "min": 570,
-      "max": 650
+      "min": 584,
+      "max": 596
+    },
+    "loss": {
+      "min": 20,
+      "max": 35
     }
   },
   "beam": {
-    "minImpact": 80,
+    "minImpact": -150,
     "maxImpact": 150,
-    "defaultImpact": 120,
+    "defaultImpact": -80,
     "minEnergy": 60,
-    "maxEnergy": 200,
+    "maxEnergy": 250,
     "defaultEnergy": 100
   },
-  "par": 2,
-  "winNote": "🪂 Safe touchdown! Your Happy Electron made it onto the landing bar!"
+  "par": 6,
+  "winNote": "🪂 Safe touchdown! You balanced incident energy, impact parameter, nuclear charge, and energy loss."
 }

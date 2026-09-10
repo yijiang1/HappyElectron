@@ -58,17 +58,23 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       };
     }
 
-    case 'SET_ENERGY':
-      return { ...state, energy: action.energy };
+    case 'SET_ENERGY': {
+      if (state.isFiring) return state;
+      const beam = LEVELS.find(l => l.id === state.currentLevelId)?.beam;
+      return { ...state, energy: Math.max(beam?.minEnergy ?? 20, Math.min(beam?.maxEnergy ?? 300, action.energy)) };
+    }
 
-    case 'SET_IMPACT':
-      return { ...state, impact: Math.max(-150, Math.min(150, action.impact)) };
+    case 'SET_IMPACT': {
+      if (state.isFiring) return state;
+      const beam = LEVELS.find(l => l.id === state.currentLevelId)?.beam;
+      return { ...state, impact: Math.max(beam?.minImpact ?? -150, Math.min(beam?.maxImpact ?? 150, action.impact)) };
+    }
 
-    case 'NUDGE_IMPACT':
-      return {
-        ...state,
-        impact: Math.max(-150, Math.min(150, state.impact + action.delta)),
-      };
+    case 'NUDGE_IMPACT': {
+      if (state.isFiring) return state;
+      const beam = LEVELS.find(l => l.id === state.currentLevelId)?.beam;
+      return { ...state, impact: Math.max(beam?.minImpact ?? -150, Math.min(beam?.maxImpact ?? 150, state.impact + action.delta)) };
+    }
 
     case 'START_FIRE': {
       const currentRec = state.levelRecords[state.currentLevelId] || createDefaultRecord();

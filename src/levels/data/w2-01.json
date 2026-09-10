@@ -3,8 +3,8 @@
   "world": 2,
   "worldName": "2. Proton Village",
   "name": "Twin Protons",
-  "brief": "Two grumpy protons pull on the parachuting electron in sequence. Find a path to the landing bar.",
-  "goalText": "🪂 Reach the Safe Landing Bar (x: 530–650)",
+  "brief": "Two nuclei deflect the electron in sequence. Adjust energy to change how the first encounter sets up the second.",
+  "goalText": "🪂 Reach the Safe Landing Bar (x: 561–621)",
   "atoms": [
     {
       "x": 430,
@@ -23,18 +23,18 @@
   ],
   "goal": {
     "landing": {
-      "min": 530,
-      "max": 650
+      "min": 561,
+      "max": 621
     }
   },
   "beam": {
-    "minImpact": -150,
-    "maxImpact": -60,
-    "defaultImpact": -120,
+    "minImpact": -95,
+    "maxImpact": -65,
+    "defaultImpact": -95,
     "minEnergy": 40,
     "maxEnergy": 250,
-    "defaultEnergy": 100
+    "defaultEnergy": 180
   },
   "par": 3,
-  "winNote": "🪂 Safe touchdown! Your Happy Electron made it onto the landing bar!"
+  "winNote": "🪂 Safe touchdown! The second encounter depends on the path created by the first."
 }

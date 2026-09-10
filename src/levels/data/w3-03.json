@@ -3,8 +3,8 @@
   "world": 3,
   "worldName": "3. Mud Swamp",
   "name": "Clean Ricochet",
-  "brief": "Skim the mud cloud and reach the distant landing bar with at most 36 eV loss.",
-  "goalText": "🪂 Reach the Safe Landing Bar (x: 520–640) · Air drag toll: 0–36 eV",
+  "brief": "A strong deflection and a low loss are competing goals. Try an intermediate energy and a close pass, then inspect the trail.",
+  "goalText": "🪂 Reach the Safe Landing Bar (x: 572–590) · Energy loss: 0–36 eV",
   "atoms": [
     {
       "x": 480,
@@ -15,23 +15,23 @@
     }
   ],
   "goal": {
+    "landing": {
+      "min": 572,
+      "max": 590
+    },
     "loss": {
       "min": 0,
       "max": 36
-    },
-    "landing": {
-      "min": 520,
-      "max": 640
     }
   },
   "beam": {
     "minImpact": -60,
     "maxImpact": 40,
-    "defaultImpact": -15,
+    "defaultImpact": -40,
     "minEnergy": 100,
     "maxEnergy": 300,
-    "defaultEnergy": 180
+    "defaultEnergy": 140
   },
   "par": 4,
-  "winNote": "🪂 Safe touchdown! Your Happy Electron made it onto the landing bar!"
+  "winNote": "🪂 Safe touchdown! The successful path balances deflection against energy loss."
 }

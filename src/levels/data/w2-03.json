@@ -3,8 +3,8 @@
   "world": 2,
   "worldName": "2. Proton Village",
   "name": "The Proton Gate",
-  "brief": "Find a route past the two grumpy protons into the central landing bar.",
-  "goalText": "🪂 Reach the Safe Landing Bar (x: 430–530)",
+  "brief": "The two nuclei compete for the trajectory. Find an energy that reaches the narrow central target, then refine your drop position.",
+  "goalText": "🪂 Reach the Safe Landing Bar (x: 472–490)",
   "atoms": [
     {
       "x": 410,
@@ -23,18 +23,18 @@
   ],
   "goal": {
     "landing": {
-      "min": 430,
-      "max": 530
+      "min": 472,
+      "max": 490
     }
   },
   "beam": {
-    "minImpact": -140,
-    "maxImpact": -60,
-    "defaultImpact": -100,
-    "minEnergy": 40,
-    "maxEnergy": 250,
-    "defaultEnergy": 100
+    "minImpact": -110,
+    "maxImpact": -90,
+    "defaultImpact": -110,
+    "minEnergy": 20,
+    "maxEnergy": 300,
+    "defaultEnergy": 80
   },
-  "par": 3,
-  "winNote": "🪂 Safe touchdown! Your Happy Electron made it onto the landing bar!"
+  "par": 4,
+  "winNote": "🪂 Safe touchdown! The forces from both nuclei combine along the entire trajectory."
 }

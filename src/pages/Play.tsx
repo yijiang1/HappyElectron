@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useGame } from '../game/store';
 import { LEVELS } from '../levels';
 import { simulateShot } from '../engine/integrate';
@@ -10,7 +10,6 @@ import { TrajectoryPlayback } from '../render/playback';
 import { LevelNavBar } from '../ui/LevelNavBar';
 import { ControlDeck } from '../ui/ControlDeck';
 import { sound } from '../audio/sound';
-import { findLevelSolution } from '../engine/solution';
 import confetti from 'canvas-confetti';
 
 export const Play: React.FC = () => {
@@ -23,33 +22,6 @@ export const Play: React.FC = () => {
   const [currentLoss, setCurrentLoss] = useState<number>(0);
   const [isFinished, setIsFinished] = useState<boolean>(false);
   const [activeMarker, setActiveMarker] = useState<ExitMarker | null>(null);
-
-  // Compute solution for the current level
-  const solution = useMemo(() => findLevelSolution(currentLvl), [currentLvl]);
-  // Default to showing solution guide for level 1 (or toggleable for any level)
-  const [showSolutionGuide, setShowSolutionGuide] = useState<boolean>(true);
-
-  // Auto-enable solution guide when entering level 1
-  useEffect(() => {
-    if (currentLvl.id === 'w1-01') {
-      setShowSolutionGuide(true);
-    }
-  }, [currentLvl.id]);
-
-  const solutionInfo = useMemo(() => {
-    if (!solution) return null;
-    return {
-      energyKeV: solution.energyKeV,
-      impactPm: solution.impactPm,
-      landingX: solution.result.landingX ?? 0,
-    };
-  }, [solution, currentLvl]);
-
-  const handleApplySolution = () => {
-    if (!solution) return;
-    dispatch({ type: 'SET_ENERGY', energy: solution.energyKeV });
-    dispatch({ type: 'SET_IMPACT', impact: solution.impactPm });
-  };
 
   const [isDraggingDropRig, setIsDraggingDropRig] = useState<boolean>(false);
   const [isHoveringDropRig, setIsHoveringDropRig] = useState<boolean>(false);
@@ -241,6 +213,7 @@ export const Play: React.FC = () => {
   // Spacebar to Launch, Arrow keys to adjust Aim and Power
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (state.isFiring) return;
       // Don't intercept when user is typing in an input
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
         return;
@@ -278,9 +251,9 @@ export const Play: React.FC = () => {
 
       {/* 2. Microscope layout: chamber (left) + beam console (right) */}
       <div
+        className="scattering-layout"
         style={{
           display: 'grid',
-          gridTemplateColumns: 'minmax(0, 1.65fr) minmax(310px, 1fr)',
           gap: 12,
           alignItems: 'start',
         }}
@@ -323,9 +296,6 @@ export const Play: React.FC = () => {
             currentLoss={currentLoss}
             marker={activeMarker}
             isFinished={isFinished}
-            solutionTrail={solution?.result.trail}
-            solutionInfo={solutionInfo}
-            showSolutionGuide={showSolutionGuide}
           />
         </div>
 
@@ -333,10 +303,6 @@ export const Play: React.FC = () => {
         <ControlDeck
           onFire={handleFire}
           currentLiveLoss={currentLoss}
-          solution={solution}
-          showSolutionGuide={showSolutionGuide}
-          onToggleSolutionGuide={() => setShowSolutionGuide((prev) => !prev)}
-          onApplySolution={handleApplySolution}
         />
       </div>
     </div>

@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "sweep": "npx tsx scripts/sweep.ts"
+    "sweep": "node --import tsx scripts/sweep.ts"
   },
   "dependencies": {
     "canvas-confetti": "^1.9.4",

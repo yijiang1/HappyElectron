@@ -41,3 +41,8 @@ button {
   background: #90CAF9;
   border-radius: 3px;
 }
+
+.scattering-layout { grid-template-columns: minmax(0, 1.65fr) minmax(310px, 1fr); }
+@media (max-width: 900px) {
+  .scattering-layout { grid-template-columns: minmax(0, 1fr); }
+}

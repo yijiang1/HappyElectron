@@ -3,8 +3,8 @@
   "world": 2,
   "worldName": "2. Proton Village",
   "name": "The Slalom",
-  "brief": "Launch from the right and weave past the grumpy protons to land on the left.",
-  "goalText": "🪂 Reach the Safe Landing Bar (x: 340–450)",
+  "brief": "You are launching from the right. Lower energy can produce a larger leftward deflection; use small position changes to refine it.",
+  "goalText": "🪂 Reach the Safe Landing Bar (x: 354–438)",
   "atoms": [
     {
       "x": 440,
@@ -23,8 +23,8 @@
   ],
   "goal": {
     "landing": {
-      "min": 340,
-      "max": 450
+      "min": 354,
+      "max": 438
     }
   },
   "beam": {
@@ -33,8 +33,8 @@
     "defaultImpact": 110,
     "minEnergy": 40,
     "maxEnergy": 250,
-    "defaultEnergy": 100
+    "defaultEnergy": 235
   },
   "par": 4,
-  "winNote": "🪂 Safe touchdown! Your Happy Electron made it onto the landing bar!"
+  "winNote": "🪂 Safe touchdown! Changing the side of the nucleus reverses the direction of the deflection."
 }
