@@ -1,6 +1,6 @@
 import { LevelData } from '../levels/schema';
 import { simulateShot } from './integrate';
-import { WORLD_WIDTH, WORLD_HEIGHT } from './constants';
+import { beamGrid } from './sweep';
 import { ShotResult } from './types';
 
 export interface LevelSolution {
@@ -9,44 +9,29 @@ export interface LevelSolution {
   result: ShotResult;
 }
 
+/**
+ * Finds a setting near the center of every goal window, rather than the first
+ * winning grid edge, so the solution is robust to nudges.
+ */
 export function findLevelSolution(level: LevelData): LevelSolution | null {
-  const scene = { atoms: level.atoms, bounds: { w: WORLD_WIDTH, h: WORLD_HEIGHT } };
-
-  const minImpact = level.beam?.minImpact ?? -150;
-  const maxImpact = level.beam?.maxImpact ?? 150;
-  const minEnergy = level.beam?.minEnergy ?? 40;
-  const maxEnergy = level.beam?.maxEnergy ?? 250;
-
-  const impactStep = Math.max(5, level.beam?.impactStep ?? 1);
-  const preferredEnergies = [100, 80, 120, 140, 60, 180, 200, 150, 250, 40, 300, minEnergy, maxEnergy];
-  const candidateEnergies = [...new Set(preferredEnergies)]
-    .filter((energy) => energy >= minEnergy && energy <= maxEnergy);
+  const { landing, loss } = level.goal;
+  const margin = (value: number, { min, max }: { min: number; max: number }) =>
+    Math.min(value - min, max - value) / Math.max(1, (max - min) / 2);
+  const { energies, impacts } = beamGrid(level);
   let best: { energyKeV: number; impactPm: number; score: number } | null = null;
 
-  // Select a solution near the center of every goal window, rather than the
-  // first winning grid edge. This makes the displayed hint robust to nudges.
-  const landingHalfWidth = Math.max(1, (level.goal.landing.max - level.goal.landing.min) / 2);
-  const lossHalfWidth = level.goal.loss
-    ? Math.max(1, (level.goal.loss.max - level.goal.loss.min) / 2)
-    : 1;
-  for (const energy of candidateEnergies) {
-    for (let impact = minImpact; impact <= maxImpact; impact += impactStep) {
-      const res = simulateShot(scene, { energyKeV: energy, impactPm: impact }, level.goal, { recordTrail: false });
-      if (res.marker?.hit) {
-        const landing = res.landingX!;
-        const landingMargin = Math.min(landing - level.goal.landing.min, level.goal.landing.max - landing) / landingHalfWidth;
-        const lossMargin = level.goal.loss
-          ? Math.min(res.lossEV - level.goal.loss.min, level.goal.loss.max - res.lossEV) / lossHalfWidth
-          : 1;
-        const score = Math.min(landingMargin, lossMargin);
-        if (!best || score > best.score) best = { energyKeV: energy, impactPm: impact, score };
-      }
+  // ponytail: samples every 2nd power and 3rd position; use the full grid if a level ever gets narrower.
+  for (const energyKeV of energies.filter((_, i) => i % 2 === 0)) {
+    for (const impactPm of impacts.filter((_, i) => i % 3 === 0)) {
+      const shot = simulateShot(level, { energyKeV, impactPm }, level.goal, { recordTrail: false });
+      if (!shot.marker?.hit) continue;
+      const score = Math.min(margin(shot.landingX!, landing), loss ? margin(shot.lossEV, loss) : 1);
+      if (!best || score > best.score) best = { energyKeV, impactPm, score };
     }
   }
-  if (!best) return null;
-  return {
+  return best && {
     energyKeV: best.energyKeV,
     impactPm: best.impactPm,
-    result: simulateShot(scene, best, level.goal),
+    result: simulateShot(level, best, level.goal),
   };
 }

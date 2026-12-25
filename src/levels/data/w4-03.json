@@ -1,44 +1,21 @@
 {
   "id": "w4-03",
   "world": 4,
-  "worldName": "4. Mixed Neighborhood",
-  "name": "The Final Mud Gauntlet",
-  "brief": "Combine charge strength and cloud loss: reach the narrow target while losing 20–35 eV. Use your last shots to tune both controls.",
-  "goalText": "🪂 Reach the Safe Landing Bar (x: 584–596) · Energy loss: 20–35 eV",
+  "name": "Pinball Alley",
+  "brief": "Bounce off the first, ricochet off the second and fly all the way back left.",
   "atoms": [
-    {
-      "x": 480,
-      "y": 270,
-      "Z": 6,
-      "cloud": true,
-      "label": "🙂 Light Muddy"
-    },
-    {
-      "x": 550,
-      "y": 330,
-      "Z": 79,
-      "cloud": true,
-      "label": "💧 Big Muddy"
-    }
+    { "x": 413, "y": 188, "Z": -79 },
+    { "x": 548, "y": 243, "Z": -79 }
+  ],
+  "stars": [
+    { "x": 497, "y": 235 },
+    { "x": 382, "y": 310 },
+    { "x": 255, "y": 423 }
   ],
   "goal": {
-    "landing": {
-      "min": 584,
-      "max": 596
-    },
-    "loss": {
-      "min": 20,
-      "max": 35
-    }
+    "landing": { "min": 130, "max": 240 }
   },
-  "beam": {
-    "minImpact": -150,
-    "maxImpact": 150,
-    "defaultImpact": -80,
-    "minEnergy": 60,
-    "maxEnergy": 250,
-    "defaultEnergy": 100
-  },
+  "beam": { "minEnergy": 24, "maxEnergy": 100, "energyStep": 2, "defaultEnergy": 80, "minImpact": -80, "maxImpact": 80, "defaultImpact": 40 },
   "par": 6,
-  "winNote": "🪂 Safe touchdown! You balanced incident energy, impact parameter, nuclear charge, and energy loss."
+  "winNote": "Two shoves in opposite directions turned you right around, and you never touched a thing."
 }

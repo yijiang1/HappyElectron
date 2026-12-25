@@ -2,10 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { drawScene } from '../src/render/draw/scene';
 import { simulateShot } from '../src/engine/integrate';
 import { evaluateGoal } from '../src/engine/goals';
-import { CENTER_X, FLOOR_Y, DETECTOR_MIN_X, DETECTOR_MAX_X, WORLD_HEIGHT, WORLD_WIDTH } from '../src/engine/constants';
+import { CENTER_X, FLOOR_Y, DETECTOR_MIN_X, DETECTOR_MAX_X } from '../src/engine/constants';
 import { LEVELS } from '../src/levels';
-
-const bounds = { w: WORLD_WIDTH, h: WORLD_HEIGHT };
 
 describe('Flat landing surface', () => {
   it('scores the exact target edges and rejects points just outside them', () => {
@@ -19,7 +17,7 @@ describe('Flat landing surface', () => {
 
   it('clips the electron and trail exactly to the top of the strip', () => {
     for (const x of [DETECTOR_MIN_X, 410, 450, 510, DETECTOR_MAX_X]) {
-      const shot = simulateShot({ atoms: [], bounds }, { energyKeV: 100, impactPm: x - CENTER_X });
+      const shot = simulateShot({ atoms: [] }, { energyKeV: 100, impactPm: x - CENTER_X });
       expect(shot.landingX).toBeCloseTo(x, 8);
       expect(shot.marker?.y).toBe(FLOOR_Y);
       expect(shot.marker?.hit).toBe(true);
@@ -30,7 +28,7 @@ describe('Flat landing surface', () => {
 
   it('does not count an arena exit outside the finite strip as a hit, even without a goal', () => {
     for (const x of [DETECTOR_MIN_X - 1, DETECTOR_MAX_X + 1]) {
-      const shot = simulateShot({ atoms: [], bounds }, { energyKeV: 100, impactPm: x - CENTER_X });
+      const shot = simulateShot({ atoms: [] }, { energyKeV: 100, impactPm: x - CENTER_X });
       expect(shot.outcome).toBe('exited');
       expect(shot.landingX).toBeNull();
       expect(shot.marker?.hit).toBe(false);
@@ -49,11 +47,11 @@ describe('Flat landing surface', () => {
           return Reflect.get(target, key) ?? (() => {});
         },
       }) as unknown as CanvasRenderingContext2D;
-      drawScene(context, { atoms: [], impactPm: 0, goal: level.goal });
+      drawScene(context, level);
       expect(rectangles).toEqual([[level.goal.landing.min, FLOOR_Y, level.goal.landing.max - level.goal.landing.min, 12]]);
       const [left, , width] = rectangles[0];
       for (const impactPm of [-120, -80, -17, 17, 80, 120]) {
-        const shot = simulateShot({ atoms: level.atoms, bounds }, { energyKeV: 100, impactPm }, level.goal);
+        const shot = simulateShot(level, { energyKeV: 100, impactPm }, level.goal);
         const visiblyOnTarget = shot.landingX !== null && shot.landingX >= left && shot.landingX <= left + width;
         expect(shot.evaluation?.targetMatch).toBe(visiblyOnTarget);
       }

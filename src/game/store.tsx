@@ -8,7 +8,7 @@ import {
   loadLastLevelId,
   saveLastLevelId,
 } from './storage';
-import { LEVELS } from '../levels';
+import { getLevelById, LEVELS } from '../levels';
 import { sound } from '../audio/sound';
 
 function createDefaultRecord(): LevelRecord {
@@ -26,55 +26,54 @@ const initialSavedSettings = loadSettings();
 sound.setMuted(initialSavedSettings.audioMuted);
 
 const initialRecords = loadLevelRecords();
-const initialLevelId = loadLastLevelId(LEVELS[0]?.id || 'w1-01');
-const initialLevel = LEVELS.find((level) => level.id === initialLevelId) ?? LEVELS[0];
+const initialLevel = getLevelById(loadLastLevelId()) ?? LEVELS[0];
 
 const initialState: GameState = {
-  currentLevelId: initialLevelId,
-  energy: initialLevel?.beam?.defaultEnergy ?? 100,
-  impact: initialLevel?.beam?.defaultImpact ?? -60,
+  currentLevelId: initialLevel.id,
+  energy: initialLevel.beam.defaultEnergy,
+  impact: initialLevel.beam.defaultImpact,
   isFiring: false,
-  activeResult: null,
+  lastShot: null,
   levelRecords: initialRecords,
   settings: initialSavedSettings,
-  activePage: 'play',
+  activePage: window.location.hash.startsWith('#sandbox=') ? 'sandbox' : 'play',
 };
+
+const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 
 function gameReducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
     case 'SET_LEVEL': {
-      saveLastLevelId(action.levelId);
-      const lvl = LEVELS.find((l) => l.id === action.levelId);
-      const defaultEnergy = lvl?.beam?.defaultEnergy ?? 100;
-      const defaultImpact = lvl?.beam?.defaultImpact ?? -60;
-
+      const level = getLevelById(action.levelId);
+      if (!level) return state;
+      saveLastLevelId(level.id);
       return {
         ...state,
-        currentLevelId: action.levelId,
-        energy: defaultEnergy,
-        impact: defaultImpact,
-        activeResult: null,
+        currentLevelId: level.id,
+        energy: level.beam.defaultEnergy,
+        impact: level.beam.defaultImpact,
+        lastShot: null,
         isFiring: false,
       };
     }
 
     case 'SET_ENERGY': {
       if (state.isFiring) return state;
-      const beam = LEVELS.find(l => l.id === state.currentLevelId)?.beam;
-      return { ...state, energy: Math.max(beam?.minEnergy ?? 20, Math.min(beam?.maxEnergy ?? 300, action.energy)) };
+      const { minEnergy, maxEnergy } = getLevelById(state.currentLevelId)!.beam;
+      return { ...state, energy: clamp(action.energy, minEnergy, maxEnergy) };
     }
 
     case 'SET_IMPACT': {
       if (state.isFiring) return state;
-      const beam = LEVELS.find(l => l.id === state.currentLevelId)?.beam;
-      return { ...state, impact: Math.max(beam?.minImpact ?? -150, Math.min(beam?.maxImpact ?? 150, action.impact)) };
+      const { minImpact, maxImpact } = getLevelById(state.currentLevelId)!.beam;
+      return { ...state, impact: clamp(action.impact, minImpact, maxImpact) };
     }
 
-    case 'NUDGE_IMPACT': {
-      if (state.isFiring) return state;
-      const beam = LEVELS.find(l => l.id === state.currentLevelId)?.beam;
-      return { ...state, impact: Math.max(beam?.minImpact ?? -150, Math.min(beam?.maxImpact ?? 150, state.impact + action.delta)) };
-    }
+    case 'NUDGE_IMPACT':
+      return gameReducer(state, { type: 'SET_IMPACT', impact: state.impact + action.delta });
+
+    case 'CLEAR_LAST_SHOT':
+      return { ...state, lastShot: null };
 
     case 'START_FIRE': {
       const currentRec = state.levelRecords[state.currentLevelId] || createDefaultRecord();
@@ -91,12 +90,13 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       return {
         ...state,
         isFiring: true,
+        lastShot: null,
         levelRecords: updatedRecords,
       };
     }
 
     case 'FINISH_SHOT': {
-      const { result, levelId, par } = action;
+      const { result, levelId, stars } = action;
       const currentRec = state.levelRecords[levelId] || createDefaultRecord();
       const isHit = result.marker ? result.marker.hit : false;
 
@@ -118,24 +118,15 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       // Ghost trails (keep up to 4)
       const nextGhostTrails = [...currentRec.ghostTrails.slice(-3), result.trail];
 
-      let newStars = currentRec.stars;
-      let newBest = currentRec.bestAttempts;
-      const completed = currentRec.completed || isHit;
-
-      if (isHit) {
-        const attempts = currentRec.currentAttempts;
-        newBest = newBest === null ? attempts : Math.min(newBest, attempts);
-        let shotStars = 1;
-        if (attempts <= par) shotStars = 3;
-        else if (attempts <= par + 2) shotStars = 2;
-        newStars = Math.max(newStars, shotStars);
-      }
-
+      const attempts = currentRec.currentAttempts;
       const updatedRecord: LevelRecord = {
         ...currentRec,
-        completed,
-        bestAttempts: newBest,
-        stars: newStars,
+        completed: currentRec.completed || isHit,
+        bestAttempts: isHit ? Math.min(currentRec.bestAttempts ?? attempts, attempts) : currentRec.bestAttempts,
+        // Stars only count if you bring them home.
+        stars: isHit ? Math.max(currentRec.stars, stars) : currentRec.stars,
+        // A clear ends the round, so the next one can beat this score.
+        currentAttempts: isHit ? 0 : attempts,
         ghostTrails: nextGhostTrails,
         shotLogs: [...currentRec.shotLogs, logEntry],
       };
@@ -149,7 +140,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       return {
         ...state,
         isFiring: false,
-        activeResult: result,
+        lastShot: { result, stars, attempts },
         levelRecords: updatedRecords,
       };
     }
@@ -168,7 +159,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
 
       return {
         ...state,
-        activeResult: null,
+        lastShot: null,
         levelRecords: updatedRecords,
       };
     }
@@ -200,7 +191,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     }
 
     case 'SET_PAGE':
-      return { ...state, activePage: action.page };
+      return { ...state, activePage: action.page, isFiring: false, lastShot: null };
 
     default:
       return state;

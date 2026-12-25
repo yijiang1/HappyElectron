@@ -1,5 +1,5 @@
-import { Goal, Outcome, ShotEvaluation, ExitMarker } from './types';
-import { DETECTOR_MIN_X, DETECTOR_MAX_X } from './constants';
+import { Goal, Outcome, Point, ShotEvaluation, ExitMarker } from './types';
+import { DETECTOR_MIN_X, DETECTOR_MAX_X, STAR_REACH } from './constants';
 
 export function evaluateGoal(
   outcome: Outcome,
@@ -20,6 +20,16 @@ export function evaluateGoal(
     lossMatch,
     band: outcome !== 'exited' ? outcome : targetMatch ? 'TARGET' : onSurface ? 'SURFACE' : 'MISS',
   };
+}
+
+/** Trail sample at which each star is picked up, or -1 if the path never reaches it. */
+export function starPickups(trail: Float32Array, stars: Point[]): number[] {
+  return stars.map(({ x, y }) => {
+    for (let i = 0; i < trail.length; i += 2) {
+      if (Math.hypot(trail[i] - x, trail[i + 1] - y) <= STAR_REACH) return i / 2;
+    }
+    return -1;
+  });
 }
 
 export function computeExitMarker(

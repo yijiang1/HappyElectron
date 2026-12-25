@@ -1,208 +1,92 @@
 import React from 'react';
+import { Check, ChevronLeft, ChevronRight, Eraser, Map, RotateCcw, Star } from 'lucide-react';
+import { ABSORB_EV } from '../engine/constants';
 import { useGame } from '../game/store';
-import { LEVELS } from '../levels';
-import { Star, RotateCcw, Ghost, ChevronRight, ChevronLeft } from 'lucide-react';
+import { getLevelById, getLevelsByWorld, LEVELS, WORLDS } from '../levels';
+import { SceneCanvas } from '../render/SceneCanvas';
+import { Modal } from './Modal';
+import { Stars } from './Stars';
 
-export const LevelNavBar: React.FC = () => {
+const useStarTotal = () => {
+  const { levelRecords } = useGame().state;
+  return `${LEVELS.reduce((sum, level) => sum + (levelRecords[level.id]?.stars ?? 0), 0)}/${LEVELS.length * 3}`;
+};
+
+/** Every level, open from the start. */
+export const WorldMap: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const { state, dispatch } = useGame();
-  const currentLvl = LEVELS.find((l) => l.id === state.currentLevelId) || LEVELS[0];
-  const currentIndex = LEVELS.findIndex((l) => l.id === state.currentLevelId);
-  const record = state.levelRecords[currentLvl.id];
-  const currentAttempts = record?.currentAttempts || 0;
-  const stars = record?.stars || 0;
+  return (
+    <Modal title="World map" className="map" onClose={onClose}
+      actions={<span className="total"><Star size={18} className="star on" aria-hidden="true" /> {useStarTotal()}</span>}>
+      {WORLDS.map((world) => (
+        <section key={world.id} className="map-world" data-world={world.id}>
+          <header><h3>{world.name}</h3><p>{world.desc}</p></header>
+          <div className="map-levels">
+            {getLevelsByWorld(world.id).map((level) => {
+              const record = state.levelRecords[level.id];
+              const current = level.id === state.currentLevelId;
+              return (
+                <button key={level.id} className="map-level" aria-current={current || undefined} data-autofocus={current || undefined}
+                  onClick={() => { dispatch({ type: 'SET_LEVEL', levelId: level.id }); onClose(); }}>
+                  <SceneCanvas world={level.world} goal={level.goal} walls={level.walls} atoms={level.atoms} />
+                  <span className="map-name">{level.name}</span>
+                  <span className="map-score">
+                    <Stars count={record?.stars ?? 0} size={16} />
+                    {record?.completed && <Check size={16} strokeWidth={3.5} aria-label="Cleared" />}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      ))}
+    </Modal>
+  );
+};
 
-  const handleSelectLevel = (id: string) => {
-    if (state.isFiring) return;
-    dispatch({ type: 'SET_LEVEL', levelId: id });
-  };
+interface LevelNavBarProps {
+  flying: boolean;
+  /** Stars picked up so far on this flight. */
+  collected: number;
+  onMap: () => void;
+  onRestart: () => void;
+}
 
-  const handlePrevLevel = () => {
-    if (state.isFiring || currentIndex <= 0) return;
-    dispatch({ type: 'SET_LEVEL', levelId: LEVELS[currentIndex - 1].id });
-  };
-
-  const handleNextLevel = () => {
-    if (state.isFiring || currentIndex >= LEVELS.length - 1) return;
-    dispatch({ type: 'SET_LEVEL', levelId: LEVELS[currentIndex + 1].id });
-  };
-
-  const handleReset = () => {
-    if (state.isFiring) return;
-    dispatch({ type: 'RESET_LEVEL', levelId: currentLvl.id });
-  };
-
-  const handleClearGhosts = () => {
-    dispatch({ type: 'CLEAR_GHOSTS', levelId: currentLvl.id });
-  };
+/** Where you are, what the pad wants, and how it's going. */
+export const LevelNavBar: React.FC<LevelNavBarProps> = ({ flying, collected, onMap, onRestart }) => {
+  const { state, dispatch } = useGame();
+  const index = LEVELS.findIndex((level) => level.id === state.currentLevelId);
+  const level = getLevelById(state.currentLevelId)!;
+  const record = state.levelRecords[level.id];
+  const attempts = record?.currentAttempts ?? 0;
+  const total = useStarTotal();
+  const { loss } = level.goal;
+  const muddy = state.lastShot?.result.lossEV;
+  const go = (to: number) => dispatch({ type: 'SET_LEVEL', levelId: LEVELS[to].id });
 
   return (
-    <div
-      style={{
-        background: '#FFFFFF',
-        borderRadius: 10,
-        padding: '8px 14px',
-        border: '1px solid #B0C4DE',
-        boxShadow: '0 2px 6px rgba(0,0,0,0.06)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        flexWrap: 'wrap',
-        gap: 10,
-      }}
-    >
-      {/* Left: Level Info & Arrows */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <button
-          onClick={handlePrevLevel}
-          disabled={currentIndex <= 0 || state.isFiring}
-          title="Previous Level"
-          style={{
-            border: '1px solid #B0C4DE',
-            background: currentIndex <= 0 ? '#F0F4F8' : '#E3F2FD',
-            color: currentIndex <= 0 ? '#A0B0C0' : '#1565C0',
-            borderRadius: 6,
-            padding: '3px 6px',
-            cursor: currentIndex <= 0 || state.isFiring ? 'not-allowed' : 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-          }}
-        >
-          <ChevronLeft size={16} />
-        </button>
-
-        <div>
-          <div style={{ fontSize: 11, color: '#1565C0', fontWeight: 800, letterSpacing: '0.04em' }}>
-            {currentLvl.worldName || `WORLD ${currentLvl.world}`}
-          </div>
-          <div style={{ fontSize: 14, fontWeight: 800, color: '#1A3A5C', display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span>{currentLvl.name}</span>
-            <span style={{ fontSize: 11, background: '#E3F2FD', color: '#0D47A1', padding: '1px 6px', borderRadius: 4, fontWeight: 700 }}>
-              Par: {currentLvl.par}
-            </span>
-          </div>
-        </div>
-
-        <button
-          onClick={handleNextLevel}
-          disabled={currentIndex >= LEVELS.length - 1 || state.isFiring}
-          title="Next Level"
-          style={{
-            border: '1px solid #B0C4DE',
-            background: currentIndex >= LEVELS.length - 1 ? '#F0F4F8' : '#E3F2FD',
-            color: currentIndex >= LEVELS.length - 1 ? '#A0B0C0' : '#1565C0',
-            borderRadius: 6,
-            padding: '3px 6px',
-            cursor: currentIndex >= LEVELS.length - 1 || state.isFiring ? 'not-allowed' : 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-          }}
-        >
-          <ChevronRight size={16} />
-        </button>
+    <nav className="strip" aria-label="Levels">
+      <button className="btn map-button" onClick={onMap} disabled={flying} aria-label={`World map, ${total} stars`}>
+        <Map size={20} /> <span className="total"><Star size={16} className="star on" aria-hidden="true" /> {total}</span>
+      </button>
+      <div className="strip-level">
+        <button className="btn icon" onClick={() => go(index - 1)} disabled={flying || index === 0} aria-label="Previous level"><ChevronLeft size={22} /></button>
+        <h1><small>{level.world}-{LEVELS.slice(0, index + 1).filter((l) => l.world === level.world).length}</small> {level.name}</h1>
+        <button className="btn icon" onClick={() => go(index + 1)} disabled={flying || index === LEVELS.length - 1} aria-label="Next level"><ChevronRight size={22} /></button>
       </div>
-
-      {/* Center: Level Selector Pills */}
-      <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', alignItems: 'center' }}>
-        {LEVELS.map((lvl) => {
-          const isCurrent = lvl.id === state.currentLevelId;
-          const lvlRec = state.levelRecords[lvl.id];
-          const isCompleted = lvlRec?.completed;
-          const lvlStars = lvlRec?.stars || 0;
-
-          return (
-            <button
-              key={lvl.id}
-              onClick={() => handleSelectLevel(lvl.id)}
-              disabled={state.isFiring}
-              title={`${lvl.id}: ${lvl.name}${lvlStars > 0 ? ` (${lvlStars}★)` : ''}`}
-              style={{
-                border: isCurrent ? '2px solid #FF9800' : '1px solid #B0C4DE',
-                background: isCurrent ? '#FF9800' : isCompleted ? '#E8F5E9' : '#F5F7FA',
-                color: isCurrent ? '#FFFFFF' : isCompleted ? '#2E7D32' : '#334155',
-                borderRadius: 6,
-                padding: '3px 7px',
-                fontSize: 11,
-                fontWeight: isCurrent ? 800 : 700,
-                cursor: state.isFiring ? 'not-allowed' : 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 2,
-                boxShadow: isCurrent ? '0 2px 4px rgba(255,152,0,0.3)' : 'none',
-              }}
-            >
-              <span>{lvl.id.replace('w', '')}</span>
-              {lvlStars > 0 && <span style={{ fontSize: 9, color: isCurrent ? '#FFF' : '#F57C00' }}>★</span>}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Right: Stats and Quick Controls */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <div style={{ fontSize: 12, color: '#475569' }}>
-          Shots: <strong style={{ color: '#0F172A' }}>{currentAttempts}</strong>
-          {record?.bestAttempts !== null && record?.bestAttempts !== undefined && (
-            <span style={{ color: '#166534', marginLeft: 4, fontWeight: 700 }}>
-              (Best: {record.bestAttempts})
-            </span>
-          )}
-        </div>
-
-        {stars > 0 && (
-          <div style={{ display: 'flex', color: '#F59E0B' }}>
-            {Array.from({ length: 3 }).map((_, i) => (
-              <Star
-                key={i}
-                size={13}
-                fill={i < stars ? '#F59E0B' : 'none'}
-                stroke="#D97706"
-              />
-            ))}
+      <div className="strip-facts">
+        {loss && (
+          <div className="gauge" style={{ '--from': loss.min / ABSORB_EV, '--to': loss.max / ABSORB_EV, '--at': Math.min(1, (muddy ?? 0) / ABSORB_EV) } as React.CSSProperties}>
+            <span>Mud <b>{loss.min}–{loss.max} eV</b></span>
+            <div className="gauge-bar" aria-hidden="true">{muddy !== undefined && <i />}</div>
           </div>
         )}
-
-        {record?.ghostTrails && record.ghostTrails.length > 0 && (
-          <button
-            onClick={handleClearGhosts}
-            title="Clear Ghost Trails"
-            style={{
-              background: '#F1F5F9',
-              border: '1px solid #CBD5E1',
-              borderRadius: 5,
-              padding: '2px 6px',
-              fontSize: 11,
-              color: '#475569',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 3,
-            }}
-          >
-            <Ghost size={11} /> Clear
-          </button>
-        )}
-
-        {currentAttempts > 0 && (
-          <button
-            onClick={handleReset}
-            title="Reset Attempt Counter"
-            style={{
-              background: '#F1F5F9',
-              border: '1px solid #CBD5E1',
-              borderRadius: 5,
-              padding: '2px 6px',
-              fontSize: 11,
-              color: '#475569',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 3,
-            }}
-          >
-            <RotateCcw size={11} /> Reset
-          </button>
-        )}
+        <div className="fact"><span>{flying ? 'This flight' : 'Best'}</span><Stars count={flying ? collected : record?.stars ?? 0} size={20} /></div>
+        <div className="fact"><span>Shots</span><b>{attempts}<small> / par {level.par}</small></b></div>
+        <button className="btn icon" onClick={() => dispatch({ type: 'CLEAR_GHOSTS', levelId: level.id })}
+          disabled={flying || !record?.ghostTrails.length} aria-label="Clear trails" title="Clear trails"><Eraser size={20} /></button>
+        <button className="btn icon" onClick={onRestart} disabled={flying || attempts === 0} aria-label="Restart shot count" title="Restart shot count"><RotateCcw size={20} /></button>
       </div>
-    </div>
+    </nav>
   );
 };

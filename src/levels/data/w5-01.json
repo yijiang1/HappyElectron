@@ -1,0 +1,27 @@
+{
+  "id": "w5-01",
+  "world": 5,
+  "name": "Staggered Gates",
+  "brief": "Rock stops you cold. Bounce through the first gap and lean into the second.",
+  "atoms": [
+    { "x": 411, "y": 192, "Z": -79 },
+    { "x": 686, "y": 377, "Z": -79 }
+  ],
+  "walls": [
+    { "x": 24, "y": 191, "w": 400, "h": 20 },
+    { "x": 545, "y": 191, "w": 391, "h": 20 },
+    { "x": 24, "y": 328, "w": 512, "h": 20 },
+    { "x": 662, "y": 328, "w": 274, "h": 20 }
+  ],
+  "stars": [
+    { "x": 466, "y": 200 },
+    { "x": 554, "y": 300 },
+    { "x": 639, "y": 406 }
+  ],
+  "goal": {
+    "landing": { "min": 612, "max": 712 }
+  },
+  "beam": { "minEnergy": 30, "maxEnergy": 120, "energyStep": 2, "defaultEnergy": 100, "minImpact": -60, "maxImpact": 70, "defaultImpact": 10 },
+  "par": 6,
+  "winNote": "Real microscopes steer their beams through plates with holes, called apertures. Only the right paths get through."
+}

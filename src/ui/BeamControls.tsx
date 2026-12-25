@@ -1,156 +1,83 @@
-import React from 'react';
-import { useGame } from '../game/store';
-import { LEVELS } from '../levels';
+import React, { useId } from 'react';
+import { ChevronLeft, ChevronRight, Lock, Minus, Plus } from 'lucide-react';
 import { sound } from '../audio/sound';
+import { BeamRange } from '../levels/schema';
 
-export const BeamControls: React.FC = () => {
-  const { state, dispatch } = useGame();
-  const { energy, impact, isFiring } = state;
-  const currentLvl = LEVELS.find((l) => l.id === state.currentLevelId) || LEVELS[0];
+interface KnobProps {
+  className: string;
+  label: string;
+  value: number;
+  unit: string;
+  min: number;
+  max: number;
+  step: number;
+  /** Values tried on recent shots, oldest first, marked along the track. */
+  tried: number[];
+  ends: [string, string];
+  nudge: [React.ReactNode, React.ReactNode];
+  nudgeNames: [string, string];
+  /** Ignores input during a flight. Uses aria-disabled, so keyboard focus stays put. */
+  busy: boolean;
+  onChange: (value: number) => void;
+}
 
-  const minEnergy = currentLvl.beam?.minEnergy ?? 20;
-  const maxEnergy = currentLvl.beam?.maxEnergy ?? 300;
-  const energyStep = currentLvl.beam?.energyStep ?? 5;
-
-  const minImpact = currentLvl.beam?.minImpact ?? -150;
-  const maxImpact = currentLvl.beam?.maxImpact ?? 150;
-  const impactStep = currentLvl.beam?.impactStep ?? 1;
-
-  const handleEnergyChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    dispatch({ type: 'SET_ENERGY', energy: Number(e.target.value) });
-  };
-
-  const handleImpactChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    dispatch({ type: 'SET_IMPACT', impact: Number(e.target.value) });
-  };
-
-  const nudgeImpact = (delta: number) => {
-    if (isFiring) return;
-    sound.playClick();
-    const nextImpact = Math.max(minImpact, Math.min(maxImpact, impact + delta));
-    dispatch({ type: 'SET_IMPACT', impact: nextImpact });
+const Knob: React.FC<KnobProps> = ({ className, label, value, unit, min, max, step, tried, ends, nudge, nudgeNames, busy, onChange }) => {
+  const id = useId();
+  const locked = min === max;
+  const fraction = (v: number) => (locked ? 0 : (Math.max(min, Math.min(max, v)) - min) / (max - min));
+  const nudgeButton = (side: 0 | 1) => {
+    const off = busy || (side ? value >= max : value <= min);
+    return (
+      <button className="btn icon" aria-label={nudgeNames[side]} aria-disabled={off}
+        onClick={() => { if (!off) { sound.playClick(); onChange(value + (side ? step : -step)); } }}>{nudge[side]}</button>
+    );
   };
 
   return (
-    <div
-      style={{
-        background: '#E4DFD3',
-        borderRadius: 8,
-        padding: '12px 16px',
-        borderTop: '1px solid #F0ECE1',
-        borderBottom: '1px solid #B7B1A2',
-        borderLeft: '1px solid #CBC5B6',
-        borderRight: '1px solid #CBC5B6',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 12,
-      }}
-    >
-      {/* Launch Power Slider */}
-      <div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 }}>
-          <span style={{ fontSize: 13, fontWeight: 700, color: '#1A3A5C' }}>
-            ⚡ BEAM ENERGY
-          </span>
-          <span
-            style={{
-              fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
-              fontSize: 14,
-              fontWeight: 700,
-              color: '#15191D',
-              background: '#C8DDF0',
-              padding: '2px 8px',
-              borderRadius: 4,
-            }}
-          >
-            {energy} keV
-          </span>
-        </div>
-        <input
-          type="range"
-          min={minEnergy}
-          max={maxEnergy}
-          step={energyStep}
-          value={energy}
-          disabled={isFiring}
-          onChange={handleEnergyChange}
-          style={{ width: '100%', accentColor: '#1565C0', cursor: isFiring ? 'not-allowed' : 'pointer' }}
-        />
-        <div style={{ fontSize: 11.5, color: '#3A6A9A', marginTop: 2 }}>
-          Allowed range: {minEnergy}–{maxEnergy} keV. Faster electrons curve less!
-        </div>
+    <div className={`knob ${className}`}>
+      <div className="knob-head">
+        <label htmlFor={id}>{label}</label>
+        {locked && <span className="knob-lock"><Lock size={13} aria-hidden="true" /> Locked</span>}
+        <output htmlFor={id}>{String(value).replace('-', '−')}<small> {unit}</small></output>
       </div>
-
-      {/* Aim Offset Slider */}
-      <div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 }}>
-          <span style={{ fontSize: 13, fontWeight: 700, color: '#1A3A5C' }}>
-            🎯 IMPACT PARAMETER
-          </span>
-          <span
-            style={{
-              fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
-              fontSize: 14,
-              fontWeight: 700,
-              color: '#15191D',
-              background: '#C8DDF0',
-              padding: '2px 8px',
-              borderRadius: 4,
-            }}
-          >
-            {impact > 0 ? '+' : ''}{impact} pm
-          </span>
+      <div className="knob-row">
+        {nudgeButton(0)}
+        <div className="knob-track" style={{ '--at': fraction(value) } as React.CSSProperties}>
+          <input id={id} type="range" min={min} max={max} step={step} value={value} disabled={locked} aria-disabled={busy}
+            aria-valuetext={`${value} ${unit}`} onChange={(e) => { if (!busy) onChange(Number(e.target.value)); }} />
+          {!locked && tried.map((v, i) => (
+            <i key={i} className="knob-tried" style={{ '--at': fraction(v), opacity: (i + 1) / tried.length } as React.CSSProperties} />
+          ))}
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <button
-            disabled={isFiring || impact <= minImpact}
-            onClick={() => nudgeImpact(-1)}
-            title="Nudge 1 pm left"
-            style={{
-              border: '1px solid #90CAF9',
-              background: '#FFFFFF',
-              borderRadius: 4,
-              cursor: isFiring || impact <= minImpact ? 'not-allowed' : 'pointer',
-              padding: '3px 9px',
-              fontWeight: 800,
-              fontSize: 14,
-              color: '#1A3A5C',
-            }}
-          >
-            –
-          </button>
-          <input
-            type="range"
-            min={minImpact}
-            max={maxImpact}
-            step={impactStep}
-            value={impact}
-            disabled={isFiring}
-            onChange={handleImpactChange}
-            style={{ flex: 1, accentColor: '#1565C0', cursor: isFiring ? 'not-allowed' : 'pointer' }}
-          />
-          <button
-            disabled={isFiring || impact >= maxImpact}
-            onClick={() => nudgeImpact(1)}
-            title="Nudge 1 pm right"
-            style={{
-              border: '1px solid #90CAF9',
-              background: '#FFFFFF',
-              borderRadius: 4,
-              cursor: isFiring || impact >= maxImpact ? 'not-allowed' : 'pointer',
-              padding: '3px 9px',
-              fontWeight: 800,
-              fontSize: 14,
-              color: '#1A3A5C',
-            }}
-          >
-            +
-          </button>
-        </div>
-        <div style={{ fontSize: 11.5, color: '#3A6A9A', marginTop: 2 }}>
-          Impact range: {minImpact} to {maxImpact} pm. Drag the source or use the slider.
-        </div>
+        {nudgeButton(1)}
       </div>
+      <div className="knob-ends" aria-hidden="true"><span>{ends[0]}</span><span>{ends[1]}</span></div>
     </div>
   );
 };
+
+export interface BeamControlsProps {
+  beam: BeamRange;
+  energy: number;
+  impact: number;
+  tried: { energyKeV: number; impactPm: number }[];
+  busy: boolean;
+  onEnergy: (energy: number) => void;
+  onImpact: (impact: number) => void;
+}
+
+/** The game's two inputs: where to let go, and how hard to push. */
+export const BeamControls: React.FC<BeamControlsProps> = ({ beam, energy, impact, tried, busy, onEnergy, onImpact }) => (
+  <>
+    <Knob className="knob-aim" label="Drop spot" value={impact} unit="pm"
+      min={beam.minImpact} max={beam.maxImpact} step={1} tried={tried.map((s) => s.impactPm)}
+      ends={['left', 'right']} nudgeNames={['Nudge left', 'Nudge right']}
+      nudge={[<ChevronLeft key="l" size={22} />, <ChevronRight key="r" size={22} />]}
+      busy={busy} onChange={onImpact} />
+    <Knob className="knob-power" label="Power" value={energy} unit="keV"
+      min={beam.minEnergy} max={beam.maxEnergy} step={beam.energyStep} tried={tried.map((s) => s.energyKeV)}
+      ends={['floaty', 'zippy']} nudgeNames={['Less power', 'More power']}
+      nudge={[<Minus key="l" size={20} />, <Plus key="r" size={20} />]}
+      busy={busy} onChange={onEnergy} />
+  </>
+);

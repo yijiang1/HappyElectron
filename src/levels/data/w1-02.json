@@ -1,33 +1,20 @@
 {
   "id": "w1-02",
   "world": 1,
-  "worldName": "1. First Flight",
-  "name": "Treehouse Crossing",
-  "brief": "A more distant target requires a stronger deflection. Compare a closer pass with a lower-energy shot.",
-  "goalText": "🪂 Reach the Safe Landing Bar (x: 483–637)",
+  "name": "Slow and Swoopy",
+  "brief": "The drop spot is locked this time. What does a gentler push do?",
   "atoms": [
-    {
-      "x": 480,
-      "y": 270,
-      "Z": 79,
-      "cloud": false,
-      "label": "😠 Big Proton"
-    }
+    { "x": 480, "y": 230, "Z": 79 }
+  ],
+  "stars": [
+    { "x": 432, "y": 240 },
+    { "x": 482, "y": 352 },
+    { "x": 531, "y": 440 }
   ],
   "goal": {
-    "landing": {
-      "min": 483,
-      "max": 637
-    }
+    "landing": { "min": 508, "max": 608 }
   },
-  "beam": {
-    "minImpact": -150,
-    "maxImpact": -30,
-    "defaultImpact": -100,
-    "minEnergy": 40,
-    "maxEnergy": 200,
-    "defaultEnergy": 100
-  },
+  "beam": { "minEnergy": 30, "maxEnergy": 200, "energyStep": 5, "defaultEnergy": 180, "minImpact": -60, "maxImpact": -60, "defaultImpact": -60 },
   "par": 3,
-  "winNote": "🪂 Safe touchdown! Both impact parameter and incident energy control the deflection."
+  "winNote": "Slow electrons feel the pull for longer, so they bend more. Less energy, bigger angle."
 }

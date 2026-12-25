@@ -1,33 +1,20 @@
 {
   "id": "w1-01",
   "world": 1,
-  "worldName": "1. First Flight",
-  "name": "The Grazing Curve",
-  "brief": "Begin with the impact parameter: moving closer to the nucleus usually produces a stronger bend. Watch where the electron reaches the detector.",
-  "goalText": "🪂 Reach the Safe Landing Bar (x: 429–493)",
+  "name": "First Drop",
+  "brief": "Protons pull you in. Drop closer to one for a bigger swerve.",
   "atoms": [
-    {
-      "x": 480,
-      "y": 270,
-      "Z": 79,
-      "cloud": false,
-      "label": "😠 Big Proton"
-    }
+    { "x": 480, "y": 250, "Z": 79 }
+  ],
+  "stars": [
+    { "x": 425, "y": 202 },
+    { "x": 460, "y": 331 },
+    { "x": 510, "y": 431 }
   ],
   "goal": {
-    "landing": {
-      "min": 429,
-      "max": 493
-    }
+    "landing": { "min": 494, "max": 584 }
   },
-  "beam": {
-    "minImpact": -150,
-    "maxImpact": -60,
-    "defaultImpact": -120,
-    "minEnergy": 40,
-    "maxEnergy": 200,
-    "defaultEnergy": 100
-  },
-  "par": 2,
-  "winNote": "🪂 Safe touchdown! A closer encounter changes the scattering angle. Your detector position records that change."
+  "beam": { "minEnergy": 50, "maxEnergy": 50, "energyStep": 5, "defaultEnergy": 50, "minImpact": -150, "maxImpact": -20, "defaultImpact": -130 },
+  "par": 3,
+  "winNote": "The closer you pass, the harder you turn. Physicists call that passing distance the impact parameter."
 }

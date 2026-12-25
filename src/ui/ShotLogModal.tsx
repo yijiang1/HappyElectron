@@ -1,214 +1,74 @@
 import React from 'react';
+import { Download } from 'lucide-react';
+import { CENTER_X } from '../engine/constants';
 import { useGame } from '../game/store';
-import { Download, X } from 'lucide-react';
+import { ShotLogEntry } from '../game/types';
+import { getLevelById } from '../levels';
+import { Modal } from './Modal';
 
 interface ShotLogModalProps {
   onClose: () => void;
 }
 
+const COLUMNS: [string, (log: ShotLogEntry) => string | number][] = [
+  ['FlightNumber', (log) => log.shotNumber],
+  ['LevelID', (log) => log.levelId],
+  ['Power_keV', (log) => log.energyKeV],
+  ['AimOffset_pm', (log) => log.impactPm],
+  ['LandingX', (log) => log.landingX ?? 'N/A'],
+  ['EnergyLoss_eV', (log) => log.lossEV],
+  ['TargetZone', (log) => log.band],
+  ['Outcome', (log) => log.outcome],
+  ['HitTarget', (log) => (log.hit ? 'TRUE' : 'FALSE')],
+  ['TimestampISO', (log) => new Date(log.timestamp).toISOString()],
+];
+
+function verdict(log: ShotLogEntry): string {
+  if (log.hit) return '✓ Landed';
+  if (log.outcome === 'absorbed') return 'Stuck in mud';
+  if (log.outcome === 'blocked') return 'Hit rock';
+  return 'Missed';
+}
+
 export const ShotLogModal: React.FC<ShotLogModalProps> = ({ onClose }) => {
   const { state } = useGame();
+  const logs = state.levelRecords[state.currentLevelId]?.shotLogs ?? [];
+  const allLogs = Object.values(state.levelRecords).flatMap((record) => record.shotLogs);
 
-  // Aggregate logs from current level and other levels
-  const currentLvlLogs = state.levelRecords[state.currentLevelId]?.shotLogs || [];
-
-  const handleExportCSV = () => {
-    // Gather all logs across all levels
-    const allLogs = Object.entries(state.levelRecords).flatMap(([lvlId, rec]) =>
-      rec.shotLogs.map((log) => ({ ...log, levelId: lvlId }))
-    );
-
-    if (allLogs.length === 0) {
-      alert('No flights recorded yet. Launch some electrons first!');
-      return;
-    }
-
-    const headers = [
-      'FlightNumber',
-      'LevelID',
-      'Power_keV',
-      'AimOffset_pm',
-      'LandingX',
-      'EnergyLoss_eV',
-      'TargetZone',
-      'Outcome',
-      'HitTarget',
-      'TimestampISO',
-    ];
-
-    const rows = allLogs.map((log) => [
-      log.shotNumber,
-      log.levelId,
-      log.energyKeV,
-      log.impactPm,
-      log.landingX !== null ? log.landingX : 'N/A',
-      log.lossEV,
-      log.band,
-      log.outcome,
-      log.hit ? 'TRUE' : 'FALSE',
-      new Date(log.timestamp).toISOString(),
-    ]);
-
-    const csvContent =
-      'data:text/csv;charset=utf-8,' +
-      [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
-
-    const encodedUri = encodeURI(csvContent);
+  const exportCSV = () => {
+    const rows = [COLUMNS.map(([name]) => name), ...allLogs.map((log) => COLUMNS.map(([, read]) => read(log)))];
+    const url = URL.createObjectURL(new Blob([rows.map((row) => row.join(',')).join('\n')], { type: 'text/csv' }));
     const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `happy_electron_flight_log_${Date.now()}.csv`);
-    document.body.appendChild(link);
+    link.href = url;
+    link.download = `happy_electron_flight_log_${Date.now()}.csv`;
     link.click();
-    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        background: 'rgba(10, 30, 60, 0.75)',
-        backdropFilter: 'blur(3px)',
-        zIndex: 1000,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 20,
-      }}
-      onClick={onClose}
-    >
-      <div
-        style={{
-          background: '#F0F8FF',
-          borderRadius: 12,
-          border: '2px solid #64B5F6',
-          boxShadow: '0 10px 30px rgba(0,0,0,0.3)',
-          width: '100%',
-          maxWidth: 780,
-          maxHeight: '80vh',
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: 'hidden',
-        }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Modal Header */}
-        <div
-          style={{
-            padding: '14px 18px',
-            background: '#BBDEFB',
-            borderBottom: '1px solid #90CAF9',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-          }}
-        >
-          <div>
-            <div style={{ fontSize: 16, fontWeight: 800, color: '#0D47A1' }}>
-              ⚡ FLIGHT LOG & DATA RECORDER
-            </div>
-            <div style={{ fontSize: 12, color: '#1565C0' }}>
-              Recorded parameters & landing outcomes for: {state.currentLevelId}
-            </div>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <button
-              onClick={handleExportCSV}
-              style={{
-                background: '#1565C0',
-                color: '#FFFFFF',
-                border: 'none',
-                borderRadius: 5,
-                padding: '6px 12px',
-                fontSize: 12,
-                fontWeight: 700,
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 5,
-              }}
-            >
-              <Download size={13} /> Export CSV
-            </button>
-            <button
-              onClick={onClose}
-              style={{
-                background: 'transparent',
-                border: 'none',
-                color: '#0D47A1',
-                cursor: 'pointer',
-                padding: 4,
-              }}
-            >
-              <X size={20} />
-            </button>
-          </div>
-        </div>
-
-        {/* Modal Body / Table */}
-        <div style={{ padding: 16, overflowY: 'auto', flex: 1 }}>
-          {currentLvlLogs.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '40px 0', color: '#5B7FA6', fontSize: 13 }}>
-              No flights logged for this level yet. Launch some Happy Electrons!
-            </div>
-          ) : (
-            <table
-              style={{
-                width: '100%',
-                borderCollapse: 'collapse',
-                fontSize: 12.5,
-                fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
-              }}
-            >
-              <thead>
-                <tr style={{ background: '#C8DDF0', textAlign: 'left', borderBottom: '2px solid #90CAF9' }}>
-                  <th style={{ padding: '6px 8px', color: '#0D47A1' }}>#</th>
-                  <th style={{ padding: '6px 8px', color: '#0D47A1' }}>Power (keV)</th>
-                  <th style={{ padding: '6px 8px', color: '#0D47A1' }}>Aim Offset (pm)</th>
-                  <th style={{ padding: '6px 8px', color: '#0D47A1' }}>Landing X</th>
-                  <th style={{ padding: '6px 8px', color: '#0D47A1' }}>Energy Loss (eV)</th>
-                  <th style={{ padding: '6px 8px', color: '#0D47A1' }}>Zone</th>
-                  <th style={{ padding: '6px 8px', color: '#0D47A1' }}>Outcome</th>
+    <Modal title={`Flight log: ${getLevelById(state.currentLevelId)!.name}`} className="log" onClose={onClose}
+      actions={<button className="btn" onClick={exportCSV} disabled={!allLogs.length}><Download size={18} /> Export all (CSV)</button>}>
+      {logs.length === 0 ? <p>No flights here yet. Drop an electron and it shows up in this list.</p> : (
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr><th>Shot</th><th>Power</th><th>Drop spot</th><th>Landed at</th><th>Mud</th><th>Result</th></tr>
+            </thead>
+            <tbody>
+              {logs.slice().reverse().map((log) => (
+                <tr key={log.id} data-hit={log.hit || undefined}>
+                  <td>{log.shotNumber}</td>
+                  <td>{log.energyKeV} keV</td>
+                  <td>{log.impactPm} pm</td>
+                  <td>{log.landingX === null ? '–' : `${Math.round(log.landingX - CENTER_X)} pm`}</td>
+                  <td>{log.lossEV} eV</td>
+                  <td>{verdict(log)}</td>
                 </tr>
-              </thead>
-              <tbody>
-                {currentLvlLogs.map((log, idx) => (
-                  <tr
-                    key={log.id || idx}
-                    style={{
-                      borderBottom: '1px solid #D0E4F5',
-                      background: log.hit ? '#E8F8F0' : idx % 2 === 0 ? '#FFFFFF' : '#F0F8FF',
-                    }}
-                  >
-                    <td style={{ padding: '6px 8px', fontWeight: 700, color: '#1A3A5C' }}>{log.shotNumber}</td>
-                    <td style={{ padding: '6px 8px', color: '#1A3A5C' }}>{log.energyKeV}</td>
-                    <td style={{ padding: '6px 8px', color: '#1A3A5C' }}>
-                      {log.impactPm > 0 ? `+${log.impactPm}` : log.impactPm}
-                    </td>
-                    <td style={{ padding: '6px 8px', color: '#1A3A5C' }}>
-                      {log.landingX !== null ? `${log.landingX}` : '—'}
-                    </td>
-                    <td style={{ padding: '6px 8px', color: '#1A3A5C' }}>{log.lossEV}</td>
-                    <td style={{ padding: '6px 8px', fontWeight: 600, color: '#1A3A5C' }}>{log.band}</td>
-                    <td style={{ padding: '6px 8px' }}>
-                      {log.hit ? (
-                        <span style={{ color: '#2E7D32', fontWeight: 700 }}>✓ HIT</span>
-                      ) : log.outcome === 'absorbed' ? (
-                        <span style={{ color: '#C62828', fontWeight: 700 }}>SPLAT</span>
-                      ) : (
-                        <span style={{ color: '#78909C' }}>MISS</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
+              ))}
+            </tbody>
+          </table>
         </div>
-      </div>
-    </div>
+      )}
+    </Modal>
   );
 };

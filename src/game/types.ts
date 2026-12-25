@@ -17,7 +17,7 @@ export interface ShotLogEntry {
 export interface LevelRecord {
   completed: boolean;
   bestAttempts: number | null;
-  stars: number; // 0: none, 1: any clear, 2: par+2, 3: par
+  stars: number; // Most stars collected on a single winning flight (0–3)
   ghostTrails: Float32Array[];
   shotLogs: ShotLogEntry[];
   currentAttempts: number;
@@ -27,7 +27,14 @@ export interface GameSettings {
   audioMuted: boolean;
   speedMultiplier: number;
   reducedMotion: boolean;
-  showAimGuide: boolean;
+  showAimGuide: boolean; // Dotted line showing where the electron would go if nothing bent it
+}
+
+/** What the player just did, for the win card and the coach line. */
+export interface LastShot {
+  result: ShotResult;
+  stars: number;
+  attempts: number;
 }
 
 export interface GameState {
@@ -35,7 +42,7 @@ export interface GameState {
   energy: number;
   impact: number;
   isFiring: boolean;
-  activeResult: ShotResult | null;
+  lastShot: LastShot | null;
   levelRecords: Record<string, LevelRecord>;
   settings: GameSettings;
   activePage: 'play' | 'sandbox' | 'tune';
@@ -47,7 +54,8 @@ export type GameAction =
   | { type: 'SET_IMPACT'; impact: number }
   | { type: 'NUDGE_IMPACT'; delta: number }
   | { type: 'START_FIRE' }
-  | { type: 'FINISH_SHOT'; result: ShotResult; levelId: string; par: number }
+  | { type: 'FINISH_SHOT'; result: ShotResult; levelId: string; stars: number }
+  | { type: 'CLEAR_LAST_SHOT' }
   | { type: 'RESET_LEVEL'; levelId: string }
   | { type: 'UPDATE_SETTINGS'; settings: Partial<GameSettings> }
   | { type: 'SET_PAGE'; page: 'play' | 'sandbox' | 'tune' }

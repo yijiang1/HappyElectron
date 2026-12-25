@@ -1,44 +1,22 @@
 {
   "id": "w3-02",
   "world": 3,
-  "worldName": "3. Mud Swamp",
-  "name": "Double Mud Hazard",
-  "brief": "Two clouds accumulate loss along the path. Compare the measured loss as you change energy, then adjust the impact parameter.",
-  "goalText": "🪂 Reach the Safe Landing Bar (x: 463–489) · Energy loss: 15–50 eV",
+  "name": "Muddy Boots",
+  "brief": "This pad wants muddy boots. Pick up 30 to 50 eV of mud, but don’t get stuck.",
   "atoms": [
-    {
-      "x": 440,
-      "y": 230,
-      "Z": 79,
-      "cloud": true,
-      "label": "💧 Swamp Pool 1"
-    },
-    {
-      "x": 520,
-      "y": 310,
-      "Z": 79,
-      "cloud": true,
-      "label": "💧 Swamp Pool 2"
-    }
+    { "x": 420, "y": 190, "Z": 79, "cloud": { "strength": 0.5 } },
+    { "x": 560, "y": 330, "Z": 79, "cloud": { "strength": 0.5 } }
+  ],
+  "stars": [
+    { "x": 392, "y": 191 },
+    { "x": 441, "y": 313 },
+    { "x": 494, "y": 414 }
   ],
   "goal": {
-    "landing": {
-      "min": 463,
-      "max": 489
-    },
-    "loss": {
-      "min": 15,
-      "max": 50
-    }
+    "landing": { "min": 493, "max": 583 },
+    "loss": { "min": 30, "max": 50 }
   },
-  "beam": {
-    "minImpact": -150,
-    "maxImpact": -50,
-    "defaultImpact": -110,
-    "minEnergy": 80,
-    "maxEnergy": 250,
-    "defaultEnergy": 165
-  },
-  "par": 4,
-  "winNote": "🪂 Safe touchdown! Cloud losses add along the path through both regions."
+  "beam": { "minEnergy": 60, "maxEnergy": 240, "energyStep": 5, "defaultEnergy": 220, "minImpact": -150, "maxImpact": -40, "defaultImpact": -130 },
+  "par": 6,
+  "winNote": "The energy an electron loses tells you what it flew through. Measuring that is called energy-loss spectroscopy."
 }

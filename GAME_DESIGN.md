@@ -1,6 +1,6 @@
 # Cross Section — Game Design Document
 
-Version 0.2 · September 2026 · Living document, revise after every playtest round
+Version 0.3 · December 2026 · Living document, revise after every playtest round
 
 ## One-line pitch
 
@@ -58,11 +58,11 @@ World 5 is the bridge from single trajectories to the cross-section concept and 
 
 ## Scoring, difficulty, and accessibility
 
-Score is strokes against par with three-star thresholds (par, par+2, any clear); stars gate nothing, so a struggling player always progresses. Difficulty is tuned through window widths, not knob precision — a level should never require single-pm luck, and the ±1 pm nudge buttons exist so fine aiming is deliberate rather than fiddly. Accessibility floor: full keyboard operation, colorblind-safe target highlighting (shape and glow, never hue alone), captions for all audio, reduced-motion mode that jumps to the final trajectory, and touch targets at minimum 44 px.
+Three stars float along the best flight through each level, and a flight banks the ones it touches only if it also lands safely, so the stars teach the elegant route and reward replays. Strokes against par are a friendly golf line on the win card and never cost a star. Stars gate nothing, so a struggling player always progresses. Difficulty is tuned through window widths, not knob precision — a level should never require single-pm luck, and the ±1 pm nudge buttons exist so fine aiming is deliberate rather than fiddly. Accessibility floor: full keyboard operation, colorblind-safe target highlighting (shape and glow, never hue alone), captions for all audio, reduced-motion mode that jumps to the final trajectory, and touch targets at minimum 44 px.
 
 ## Presentation
 
-Art direction is "1980s microscope console": a warm putty instrument panel with engraved controls framing a deep blue-black vacuum chamber, phosphor-green electron trails, gold nuclei, and soft blue electron-cloud haze. The contrast between tactile hardware and glowing chamber is the visual identity; resist adding decoration inside the chamber, where legibility of trajectories is paramount. Audio (future): a rising pitch during flight tied to speed, a distinct chime per detector band, a dull thud for absorption, and a Geiger-style click vocabulary for World 5 bursts. All physics numbers on screen use honest units (keV, pm, eV, degrees) with one acknowledged caricature, disclosed in-game: angles are exaggerated relative to a real STEM's milliradians for visual drama.
+Art direction is a sticker-book adventure: thick ink outlines, paper panels, and five painted worlds that start in sunny hills and end in a night-time crystal canyon. Everything with a charge has a face, so you can read a level before you know any physics: red protons with grabby arms pull, blue spiky bouncers push, small green atoms nap. The happy electron gets excited near danger and proud when it lands. Decoration stays in the background, where it is soft and low in contrast, because legibility of trajectories is paramount. The camera holds still, except for a small thud on a crash, and the flight is never dressed up: speed, bends and stops all come from the simulation. Audio is synthesized: wind that follows the electron's real speed, a rising chime per star, a boing off a bouncer, a splat, a bonk, and a fanfare that grows with the stars brought home. All physics numbers on screen use honest units (keV, pm, eV, degrees) with one acknowledged caricature, disclosed in-game: angles are exaggerated relative to a real STEM's milliradians for visual drama.
 
 ## Educational mapping
 
@@ -71,3 +71,37 @@ For instructors: Level 3 is the Geiger–Marsden experiment; Worlds 1–2 build 
 ## Out of scope (explicitly)
 
 No wave mechanics — no diffraction, interference, or probe convergence. The game commits to the classical-trajectory regime, which is legitimate for Rutherford deflection and Bethe-style loss, and honest about its limits in the footer text. A wave-based sequel or expansion ("Cross Section: Coherence") is the right home for those ideas; grafting them onto this game would break the "real simulation" pillar or the readable single-trajectory loop. Also out of scope for 1.0: multiplayer, level editor sharing, and mobile-native builds.
+
+## The current build — December 25, 2026
+
+Where this section disagrees with the text above, it describes the game you can
+play today. The player drags a trolley to pick a drop spot, sets the power, and
+drops a parachuting electron onto a landing pad. The Statistics/burst world
+described above is still a future feature.
+
+Each world adds one toy and keeps the old ones:
+
+| World | New toy | Levels (par) |
+|---|---|---|
+| 1. First Flight | A proton that pulls. Aim and power each get a level alone before they combine | First Drop (3), Slow and Swoopy (3), Slingshot (4) |
+| 2. Proton Village | Several pulls at once | Twin Protons (4), The Slalom (5), The Proton Gate (5) |
+| 3. Mud Swamp | Electron clouds that charge a toll, and pads that only accept some of it | The Mud Toll (4), Muddy Boots (6), Under the Swamp (6) |
+| 4. Mixed Neighborhood | Bouncers (negative ions) that push, and crates that hide who is inside until you fly past | Meet the Bouncer (3), Mystery Crates (6), Pinball Alley (6) |
+| 5. Crystal Canyon | Solid rock with gaps, like a microscope's apertures | Staggered Gates (6), The Cloud Bypass (7), Crystal Canyon (8) |
+
+Every level follows the same tuning rules, checked by the tests:
+
+- The starting settings never win, so the first drop always teaches something.
+- Between 3% and 26% of selectable settings clear the level. Openers sit near
+  20%, finales near 5%.
+- Somewhere, all three stars survive a nudge in any direction on both controls.
+  Nobody needs single-pm luck, even for a perfect flight.
+
+`npm run sweep` prints the exact numbers. The Lab page draws them as a map, but
+its tab is hidden for now.
+These are simulation checks; how hard a level feels still needs human
+playtesting.
+
+The world map shows every level with its stars, and all of them are open from
+the start. Because every level and the meaning of a star changed, progress
+starts fresh under new storage keys. Earlier saves are left untouched.
