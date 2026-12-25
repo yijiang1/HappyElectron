@@ -1,79 +1,23 @@
 import { LEVELS } from '../src/levels';
-import { simulateShot } from '../src/engine/integrate';
-import { Scene } from '../src/engine/types';
-import { WORLD_WIDTH, WORLD_HEIGHT } from '../src/engine/constants';
+import { beamGrid, rateSetting } from '../src/engine/sweep';
 
-console.log('\n======================================================');
-console.log('  CROSS SECTION — PARAMETER SPACE SWEEP & SOLVABILITY  ');
-console.log('======================================================\n');
+// Fires every setting a player can select. Pass level ids to check just those: npm run sweep -- w3-01 w5-03
+const ids = process.argv.slice(2);
 
-console.log('Each level is swept only within its player-accessible beam controls.\n');
+const results = LEVELS.filter((level) => !ids.length || ids.includes(level.id)).map((level) => {
+  const { energies, impacts } = beamGrid(level);
+  const stars = energies.flatMap((e) => impacts.map((b) => rateSetting(level, e, b)));
+  const percent = (count: number) => Math.round((1000 * count) / stars.length) / 10;
+  const clears = percent(stars.filter((s) => s >= 0).length);
+  const perfect = percent(stars.filter((s) => s === 3).length);
+  const status = clears < 3 || perfect < 1 ? '✗ TOO HARD' : clears > 26 ? '✗ TOO EASY' : '✓ PASS';
+  return { id: level.id, name: level.name, settings: stars.length, 'clears %': clears, '3 stars %': perfect, par: level.par, status };
+});
 
-const results: {
-  id: string;
-  name: string;
-  world: number;
-  winningCells: number;
-  percent: string;
-  winRate: number;
-  status: string;
-}[] = [];
+console.table(results);
 
-for (const level of LEVELS) {
-  const scene: Scene = {
-    atoms: level.atoms,
-    bounds: { w: WORLD_WIDTH, h: WORLD_HEIGHT },
-  };
-
-  let winCount = 0;
-  const energyRange = {
-    min: level.beam?.minEnergy ?? 20,
-    max: level.beam?.maxEnergy ?? 300,
-    step: level.beam?.energyStep ?? 5,
-  };
-  const impactRange = {
-    min: level.beam?.minImpact ?? -150,
-    max: level.beam?.maxImpact ?? 150,
-    step: Math.max(1, level.beam?.impactStep ?? 1),
-  };
-  const totalGridPoints =
-    Math.floor((energyRange.max - energyRange.min) / energyRange.step + 1) *
-    Math.floor((impactRange.max - impactRange.min) / impactRange.step + 1);
-  for (let e = energyRange.min; e <= energyRange.max; e += energyRange.step) {
-    for (let b = impactRange.min; b <= impactRange.max; b += impactRange.step) {
-      const res = simulateShot(
-        scene,
-        { energyKeV: e, impactPm: b },
-        level.goal,
-        { recordTrail: false }
-      );
-      if (res.marker?.hit) {
-        winCount++;
-      }
-    }
-  }
-
-  const pct = ((winCount / totalGridPoints) * 100).toFixed(2);
-  const status = winCount >= 40 ? '✓ PASS' : winCount >= 15 ? '~ NARROW' : '✗ FAIL';
-
-  results.push({
-    id: level.id,
-    name: level.name,
-    world: level.world,
-    winningCells: winCount,
-    percent: `${pct}%`,
-    winRate: winCount / totalGridPoints,
-    status,
-  });
-}
-
-console.table(results.map(({ winRate, ...result }) => result));
-
-const allPassed = results.every((r) => r.winningCells >= 40);
-const increasingDifficulty = results.every((r, i) => i === 0 || r.winRate < results[i - 1].winRate * 0.9);
-if (allPassed && increasingDifficulty) {
-  console.log('\n✓ All levels are solvable and winning fractions decrease throughout the campaign!\n');
-} else {
-  console.error('\n✗ Some levels have narrow solution spaces or a difficulty reversal. Tune goals in data JSONs.\n');
+if (results.some((r) => r.status !== '✓ PASS')) {
+  console.error('\n✗ Some levels are out of range. Tune them in src/levels/data.\n');
   process.exit(1);
 }
+console.log('\n✓ Every level can be cleared, can be perfected, and still takes some aiming.\n');

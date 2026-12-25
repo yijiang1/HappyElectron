@@ -1,40 +1,20 @@
 {
   "id": "w4-01",
   "world": 4,
-  "worldName": "4. Mixed Neighborhood",
-  "name": "Little & Big Proton",
-  "brief": "The larger nuclear charge pulls more strongly. Use energy to control that deflection and impact parameter to choose the route.",
-  "goalText": "🪂 Reach the Safe Landing Bar (x: 568–593)",
+  "name": "Meet the Bouncer",
+  "brief": "Bouncers push instead of pull. Brush past one to get shoved sideways.",
   "atoms": [
-    {
-      "x": 420,
-      "y": 250,
-      "Z": 6,
-      "cloud": false,
-      "label": "🙂 Little Proton"
-    },
-    {
-      "x": 520,
-      "y": 290,
-      "Z": 79,
-      "cloud": false,
-      "label": "😠 Big Proton"
-    }
+    { "x": 480, "y": 280, "Z": -79 }
+  ],
+  "stars": [
+    { "x": 517, "y": 238 },
+    { "x": 556, "y": 325 },
+    { "x": 624, "y": 421 }
   ],
   "goal": {
-    "landing": {
-      "min": 568,
-      "max": 593
-    }
+    "landing": { "min": 621, "max": 721 }
   },
-  "beam": {
-    "minImpact": -140,
-    "maxImpact": 20,
-    "defaultImpact": -60,
-    "minEnergy": 60,
-    "maxEnergy": 250,
-    "defaultEnergy": 190
-  },
-  "par": 5,
-  "winNote": "🪂 Safe touchdown! A greater nuclear charge produces a stronger attractive force."
+  "beam": { "minEnergy": 30, "maxEnergy": 160, "energyStep": 5, "defaultEnergy": 60, "minImpact": -60, "maxImpact": 80, "defaultImpact": 0 },
+  "par": 3,
+  "winNote": "Like charges repel. A negative ion shoves the electron away, and closer still means stronger."
 }

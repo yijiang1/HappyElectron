@@ -1,40 +1,22 @@
 {
   "id": "w2-02",
   "world": 2,
-  "worldName": "2. Proton Village",
   "name": "The Slalom",
-  "brief": "You are launching from the right. Lower energy can produce a larger leftward deflection; use small position changes to refine it.",
-  "goalText": "🪂 Reach the Safe Landing Bar (x: 354–438)",
+  "brief": "Duck left of the top one, then cut right between the first two.",
   "atoms": [
-    {
-      "x": 440,
-      "y": 200,
-      "Z": 79,
-      "cloud": false,
-      "label": "😠 Proton Left"
-    },
-    {
-      "x": 520,
-      "y": 340,
-      "Z": 79,
-      "cloud": false,
-      "label": "😠 Proton Right"
-    }
+    { "x": 474, "y": 170, "Z": 50 },
+    { "x": 468, "y": 309, "Z": 50 },
+    { "x": 468, "y": 449, "Z": 50 }
+  ],
+  "stars": [
+    { "x": 439, "y": 168 },
+    { "x": 522, "y": 314 },
+    { "x": 547, "y": 433 }
   ],
   "goal": {
-    "landing": {
-      "min": 354,
-      "max": 438
-    }
+    "landing": { "min": 503, "max": 593 }
   },
-  "beam": {
-    "minImpact": 40,
-    "maxImpact": 150,
-    "defaultImpact": 110,
-    "minEnergy": 40,
-    "maxEnergy": 250,
-    "defaultEnergy": 235
-  },
-  "par": 4,
-  "winNote": "🪂 Safe touchdown! Changing the side of the nucleus reverses the direction of the deflection."
+  "beam": { "minEnergy": 20, "maxEnergy": 90, "energyStep": 1, "defaultEnergy": 80, "minImpact": -110, "maxImpact": -10, "defaultImpact": -20 },
+  "par": 5,
+  "winNote": "Every proton in the column bends you a little. Real crystals steer electrons down their columns too. It’s called channeling."
 }

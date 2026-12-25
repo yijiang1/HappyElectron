@@ -1,47 +1,22 @@
 {
   "id": "w4-02",
   "world": 4,
-  "worldName": "4. Mixed Neighborhood",
-  "name": "Find the Hidden Boss",
-  "brief": "The central nucleus dominates the scattering. The narrow detector window rewards small adjustments after finding a useful energy.",
-  "goalText": "🪂 Reach the Safe Landing Bar (x: 453–468)",
+  "name": "Mystery Crates",
+  "brief": "One crate pulls, one pushes and one’s a dud. Fly past them to find out which.",
   "atoms": [
-    {
-      "x": 380,
-      "y": 270,
-      "Z": 6,
-      "cloud": false,
-      "label": "🙂 Decoy 1"
-    },
-    {
-      "x": 480,
-      "y": 270,
-      "Z": 79,
-      "cloud": false,
-      "label": "😠 Boss"
-    },
-    {
-      "x": 580,
-      "y": 270,
-      "Z": 6,
-      "cloud": false,
-      "label": "🙂 Decoy 2"
-    }
+    { "x": 330, "y": 230, "Z": 6, "hidden": true },
+    { "x": 450, "y": 230, "Z": 79, "hidden": true },
+    { "x": 570, "y": 230, "Z": -79, "hidden": true }
+  ],
+  "stars": [
+    { "x": 433, "y": 284 },
+    { "x": 475, "y": 360 },
+    { "x": 514, "y": 431 }
   ],
   "goal": {
-    "landing": {
-      "min": 453,
-      "max": 468
-    }
+    "landing": { "min": 498, "max": 588 }
   },
-  "beam": {
-    "minImpact": 40,
-    "maxImpact": 140,
-    "defaultImpact": 60,
-    "minEnergy": 60,
-    "maxEnergy": 300,
-    "defaultEnergy": 140
-  },
-  "par": 5,
-  "winNote": "🪂 Safe touchdown! The strongest nucleus dominates, but the smaller charges still perturb the path."
+  "beam": { "minEnergy": 30, "maxEnergy": 150, "energyStep": 2, "defaultEnergy": 80, "minImpact": -220, "maxImpact": 140, "defaultImpact": -120 },
+  "par": 6,
+  "winNote": "You worked out what was hidden by how your path bent. That’s exactly how scattering experiments see atoms."
 }

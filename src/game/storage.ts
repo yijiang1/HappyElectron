@@ -1,14 +1,14 @@
 import { GameSettings, LevelRecord } from './types';
 
 const SETTINGS_KEY = 'happy_electron_settings_v1';
-// Redesigned scattering goals have separate progress; earlier saves are preserved.
-const RECORDS_KEY = 'cross_section_records_v4';
-const CURRENT_LEVEL_KEY = 'cross_section_current_level_v4';
+// Redesigned levels have separate progress; earlier saves are preserved.
+const RECORDS_KEY = 'cross_section_records_v5';
+const CURRENT_LEVEL_KEY = 'cross_section_current_level_v5';
 
 export const DEFAULT_SETTINGS: GameSettings = {
   audioMuted: false,
   speedMultiplier: 1.0,
-  reducedMotion: false,
+  reducedMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
   showAimGuide: true,
 };
 

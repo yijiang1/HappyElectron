@@ -1,46 +1,35 @@
-import React, { useRef, useEffect } from 'react';
-import { WORLD_WIDTH, WORLD_HEIGHT } from '../engine/constants';
-import { Atom, Goal } from '../engine/types';
+import React, { useEffect, useRef } from 'react';
+import { Atom, Goal, Wall } from '../engine/types';
+import { drawBody, drawCrate, drawMud } from './draw/bodies';
+import { fitCanvas } from './draw/kit';
 import { drawScene } from './draw/scene';
 
 interface SceneCanvasProps {
-  atoms: Atom[];
+  world: number;
   goal?: Goal;
-  impactPm: number;
+  walls?: Wall[];
+  /** Bodies frozen into the picture, for map thumbnails. In play they are drawn live by TrailCanvas. */
+  atoms?: Atom[];
 }
 
-export const SceneCanvas: React.FC<SceneCanvasProps> = ({ atoms, goal, impactPm }) => {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+/** The painted backdrop. It only redraws when the level or the canvas size changes. */
+export const SceneCanvas: React.FC<SceneCanvasProps> = ({ world, goal, walls, atoms }) => {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
+    const canvas = canvasRef.current!;
+    const observer = new ResizeObserver(() => {
+      const ctx = fitCanvas(canvas);
+      drawScene(ctx, { world, goal, walls });
+      atoms?.forEach((atom, seed) => {
+        drawMud(ctx, atom, 0);
+        if (atom.hidden) drawCrate(ctx, atom, 0, 0);
+        else drawBody(ctx, atom, { t: 0, seed, look: null, near: 0, mood: 'idle' });
+      });
+    });
+    observer.observe(canvas); // Also fires once straight away
+    return () => observer.disconnect();
+  }, [world, goal, walls, atoms]);
 
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const dpr = window.devicePixelRatio || 1;
-    canvas.width = WORLD_WIDTH * dpr;
-    canvas.height = WORLD_HEIGHT * dpr;
-
-    ctx.save();
-    ctx.scale(dpr, dpr);
-    drawScene(ctx, { atoms, goal, impactPm });
-    ctx.restore();
-  }, [atoms, goal, impactPm]);
-
-  return (
-    <canvas
-      ref={canvasRef}
-      style={{
-        position: 'absolute',
-        top: 0,
-        left: 0,
-        width: '100%',
-        height: '100%',
-        display: 'block',
-        pointerEvents: 'none',
-      }}
-    />
-  );
+  return <canvas ref={canvasRef} aria-hidden="true" />;
 };

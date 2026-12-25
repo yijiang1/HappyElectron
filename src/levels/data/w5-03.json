@@ -1,0 +1,32 @@
+{
+  "id": "w5-03",
+  "world": 5,
+  "name": "Crystal Canyon",
+  "brief": "Everything at once: bounce, swing, bounce, and don’t dawdle in the mud.",
+  "atoms": [
+    { "x": 527, "y": 136, "Z": -79 },
+    { "x": 228, "y": 247, "Z": 79 },
+    { "x": 416, "y": 354, "Z": -79 },
+    { "x": 470, "y": 300, "Z": 6, "cloud": { "strength": 0.3 } }
+  ],
+  "walls": [
+    { "x": 24, "y": 122, "w": 403, "h": 18 },
+    { "x": 513, "y": 122, "w": 423, "h": 18 },
+    { "x": 24, "y": 253, "w": 361, "h": 18 },
+    { "x": 473, "y": 253, "w": 463, "h": 18 },
+    { "x": 24, "y": 370, "w": 249, "h": 18 },
+    { "x": 365, "y": 370, "w": 571, "h": 18 }
+  ],
+  "stars": [
+    { "x": 478, "y": 96 },
+    { "x": 355, "y": 348 },
+    { "x": 205, "y": 436 }
+  ],
+  "goal": {
+    "landing": { "min": 84, "max": 184 },
+    "loss": { "min": 0, "max": 30 }
+  },
+  "beam": { "minEnergy": 24, "maxEnergy": 140, "energyStep": 2, "defaultEnergy": 120, "minImpact": -80, "maxImpact": 60, "defaultImpact": 20 },
+  "par": 8,
+  "winNote": "Pushes, pulls, apertures and energy loss, all in one flight. That’s real electron microscopy, minus the parachute."
+}

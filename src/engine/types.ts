@@ -5,17 +5,22 @@ export interface CloudProfile {
   strength: number; // multiplier on LOSS_C (default 1)
 }
 
+export interface Point { x: number; y: number }
+
+/** Solid block (an aperture edge / beam stop); x, y is the top-left corner. */
+export interface Wall { x: number; y: number; w: number; h: number }
+
 export interface Atom {
   x: number;
   y: number;
-  Z: number;
-  cloud?: boolean | CloudProfile;
-  label?: string;
+  Z: number;        // Net charge: positive attracts the electron, negative repels it
+  cloud?: boolean | Partial<CloudProfile>;
+  hidden?: boolean; // Drawn as a mystery crate until it has been probed
 }
 
 export interface Scene {
   atoms: Atom[];
-  bounds: { w: number; h: number };
+  walls?: Wall[];
 }
 
 export interface BeamParams {
@@ -23,7 +28,7 @@ export interface BeamParams {
   impactPm: number;
 }
 
-export type Outcome = 'exited' | 'absorbed' | 'trapped';
+export type Outcome = 'exited' | 'absorbed' | 'blocked' | 'trapped';
 
 export interface Goal {
   landing: { min: number; max: number };
@@ -55,7 +60,7 @@ export interface ShotResult {
   lossEV: number;               // Accumulated energy loss in eV
   outcome: Outcome;
   flightTime: number;           // Total sim seconds elapsed
-  band: string;                 // Surface result: TARGET, SURFACE, MISS, absorbed, or trapped
+  band: string;                 // Surface result: TARGET, SURFACE, MISS, or a non-exit outcome
   evaluation?: ShotEvaluation;
   marker: ExitMarker | null;
   finalVx: number;

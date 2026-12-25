@@ -1,196 +1,165 @@
-import {
-  CENTER_X, CENTER_Y, DETECTOR_MIN_X, DETECTOR_MAX_X, FLOOR_Y, GUN_Y,
-  WORLD_HEIGHT, WORLD_WIDTH,
-} from '../../engine/constants';
-import { Atom, Goal } from '../../engine/types';
-import { resolveCloudProfile } from '../../engine/loss';
-import { drawParachute } from './parachute';
+import { DETECTOR_MIN_X, DETECTOR_MAX_X, FLOOR_Y, WORLD_HEIGHT } from '../../engine/constants';
+import { Goal, Wall } from '../../engine/types';
+import { crystal, drawBackdrop } from './backdrop';
+import { Ctx, disc, glow, ink, INK, oval, poly, rand } from './kit';
 
-export interface DrawSceneOptions { atoms: Atom[]; goal?: Goal; impactPm: number; }
+export interface DrawSceneOptions { world: number; goal?: Goal; walls?: Wall[] }
 
-export function drawScene(ctx: CanvasRenderingContext2D, { atoms, goal, impactPm }: DrawSceneOptions): void {
-  // 1. Sky gradient background
-  const skyGrad = ctx.createLinearGradient(0, 0, 0, WORLD_HEIGHT);
-  skyGrad.addColorStop(0, '#87CEEB');
-  skyGrad.addColorStop(0.6, '#B8E4F9');
-  skyGrad.addColorStop(1, '#D4EFF9');
-  ctx.fillStyle = skyGrad;
-  ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+/** Everything that stands still. Animated parts live on the canvas above this one. */
+export function drawScene(ctx: Ctx, { world, goal, walls = [] }: DrawSceneOptions): void {
+  drawBackdrop(ctx, world);
+  drawGround(ctx, world);
+  for (const wall of walls) drawWall(ctx, wall);
+  if (goal) drawPad(ctx, goal);
+}
 
-  // 2. Fluffy cloud puffs in background
-  const drawCloudPuff = (cx: number, cy: number, scale: number, alpha: number) => {
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.fillStyle = '#FFFFFF';
-    const puffs = [
-      [0, 0, 28 * scale], [-22 * scale, 6 * scale, 20 * scale],
-      [22 * scale, 6 * scale, 20 * scale], [-10 * scale, -8 * scale, 22 * scale],
-      [10 * scale, -8 * scale, 22 * scale],
-    ];
-    for (const [px, py, pr] of puffs) {
-      ctx.beginPath();
-      ctx.arc(cx + px, cy + py, pr, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
+/** The top edge is the exact collision plane used by the simulation, and it ends where the strip ends. */
+function drawGround(ctx: Ctx, world: number): void {
+  const [top, face, deep] = [
+    ['#8ed65f', '#a9713f', '#7c4e2c'],
+    ['#e9b48c', '#a8696a', '#74455a'],
+    ['#b28a55', '#7b5a3a', '#4f3a2a'],
+    ['#a79bd4', '#6a5a9c', '#43346f'],
+    ['#8f86e0', '#4c4096', '#2b2263'],
+  ][world - 1];
+  const width = DETECTOR_MAX_X - DETECTOR_MIN_X;
+  const outline = () => {
+    ctx.beginPath();
+    ctx.roundRect(DETECTOR_MIN_X, FLOOR_Y, width, WORLD_HEIGHT, [8, 8, 0, 0]);
   };
-  drawCloudPuff(120, 80, 1.2, 0.6);
-  drawCloudPuff(700, 55, 0.9, 0.5);
-  drawCloudPuff(400, 110, 0.7, 0.4);
-  drawCloudPuff(850, 100, 1.0, 0.45);
-
-  // The top edge is the exact collision plane used by the simulation.
   ctx.save();
-  const grass = ctx.createLinearGradient(0, FLOOR_Y, 0, WORLD_HEIGHT);
-  grass.addColorStop(0, '#7CB342'); grass.addColorStop(1, '#33691E');
-  ctx.fillStyle = grass;
-  ctx.fillRect(DETECTOR_MIN_X, FLOOR_Y, DETECTOR_MAX_X - DETECTOR_MIN_X, WORLD_HEIGHT - FLOOR_Y);
-  ctx.fillStyle = '#9CCC65';
-  ctx.fillRect(DETECTOR_MIN_X, FLOOR_Y, DETECTOR_MAX_X - DETECTOR_MIN_X, 12);
-  ctx.strokeStyle = '#33691E'; ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(DETECTOR_MIN_X, FLOOR_Y);
-  ctx.lineTo(DETECTOR_MAX_X, FLOOR_Y); ctx.stroke();
-  if (goal) {
-    ctx.fillStyle = '#00C853'; ctx.shadowColor = '#00E676'; ctx.shadowBlur = 10;
-    ctx.fillRect(goal.landing.min, FLOOR_Y, goal.landing.max - goal.landing.min, 12);
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = '#FFFFFF'; ctx.font = '800 10px ui-monospace, monospace'; ctx.textAlign = 'center';
-    ctx.fillText('SAFE LANDING', (goal.landing.min + goal.landing.max) / 2, FLOOR_Y + 38);
-  }
-  ctx.fillStyle = '#E8F5E9'; ctx.font = '9px ui-monospace, monospace'; ctx.textAlign = 'center';
-  for (let x = 80; x < DETECTOR_MAX_X; x += 80) {
-    ctx.beginPath(); ctx.moveTo(x, FLOOR_Y + 13); ctx.lineTo(x, FLOOR_Y + 17); ctx.stroke();
-    ctx.fillText(`${x}`, x, FLOOR_Y + 27);
-  }
-  if (goal) {
-    for (const x of [goal.landing.min, goal.landing.max]) {
-      ctx.strokeStyle = '#455A64'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(x, FLOOR_Y); ctx.lineTo(x, FLOOR_Y - 16); ctx.stroke();
-      ctx.fillStyle = '#00E676'; ctx.beginPath(); ctx.arc(x, FLOOR_Y - 17, 3, 0, Math.PI * 2); ctx.fill();
+  outline();
+  ctx.clip();
+  const g = ctx.createLinearGradient(0, FLOOR_Y, 0, WORLD_HEIGHT);
+  g.addColorStop(0, face);
+  g.addColorStop(1, deep);
+  ctx.fillStyle = g;
+  ctx.fillRect(DETECTOR_MIN_X, FLOOR_Y, width, WORLD_HEIGHT - FLOOR_Y);
+  if (world === 3) {
+    // Boardwalk planks
+    ctx.fillStyle = 'rgba(43,33,64,.22)';
+    for (let x = DETECTOR_MIN_X; x < DETECTOR_MAX_X; x += 38) ctx.fillRect(x, FLOOR_Y, 2, 54);
+  } else {
+    for (let i = 0; i < 60; i++) {
+      oval(ctx, 30 + rand(i * 1.7) * 900, FLOOR_Y + 21 + rand(i * 3.1) * 32, 4 + rand(i) * 9, 3 + rand(i * 7) * 4,
+        i % 2 ? 'rgba(255,255,255,.10)' : 'rgba(43,33,64,.13)');
     }
-    const poleX = Math.min(DETECTOR_MAX_X - 40, goal.landing.max + 28);
-    ctx.strokeStyle = '#546E7A'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(poleX, FLOOR_Y); ctx.lineTo(poleX, FLOOR_Y - 42); ctx.stroke();
-    ctx.fillStyle = '#FF7043'; ctx.beginPath(); ctx.moveTo(poleX, FLOOR_Y - 42);
-    ctx.lineTo(poleX + 30, FLOOR_Y - 34); ctx.lineTo(poleX, FLOOR_Y - 29); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(poleX + 10, FLOOR_Y - 38); ctx.lineTo(poleX + 10, FLOOR_Y - 33); ctx.stroke();
+  }
+  ctx.fillStyle = top;
+  ctx.fillRect(DETECTOR_MIN_X, FLOOR_Y, width, 11);
+  ctx.fillStyle = 'rgba(255,255,255,.35)';
+  ctx.fillRect(DETECTOR_MIN_X, FLOOR_Y, width, 2.5);
+  // Drips of turf, moss or gravel break up the straight edge.
+  for (let x = DETECTOR_MIN_X; x < DETECTOR_MAX_X; x += 15) disc(ctx, x + 7, FLOOR_Y + 10, 5 + rand(x) * 3.4, top);
+  ctx.restore();
+  outline();
+  ink(ctx, 2.4);
+  if (world === 1) {
+    ctx.strokeStyle = '#5fae3e';
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 40; i++) {
+      const x = 34 + rand(i * 2.9) * 890;
+      ctx.beginPath();
+      ctx.moveTo(x - 3, FLOOR_Y - 6); ctx.lineTo(x, FLOOR_Y); ctx.lineTo(x + 4, FLOOR_Y - 7);
+      ctx.stroke();
+    }
+  }
+}
+
+function drawPad(ctx: Ctx, { landing: { min, max } }: Goal): void {
+  const width = max - min;
+  const mid = (min + max) / 2;
+  ctx.save();
+  // Cushion under the target line
+  ctx.beginPath();
+  ctx.roundRect(min - 3, FLOOR_Y - 1, width + 6, 27, 8);
+  ctx.fillStyle = '#f7fff2';
+  ctx.fill();
+  ink(ctx, 2.6);
+  ctx.save();
+  ctx.clip();
+  ctx.fillStyle = '#ff6b57';
+  for (let x = min - 30; x < max + 30; x += 22) {
+    poly(ctx, [[x, FLOOR_Y + 27], [x + 11, FLOOR_Y + 12], [x + 22, FLOOR_Y + 12], [x + 11, FLOOR_Y + 27]], '#ff6b57');
+  }
+  // The green bar is exactly the scoring window: what looks like a hit is one.
+  ctx.fillStyle = '#00C853';
+  ctx.fillRect(min, FLOOR_Y, width, 12);
+  ctx.restore();
+  for (const [rx, ry, color] of [[21, 4.6, '#ffffff'], [14, 3.1, '#ff6b57'], [6.5, 1.6, '#ffffff']] as const) {
+    oval(ctx, mid, FLOOR_Y + 6, rx, ry, color);
+  }
+  // Pennants mark the edges by shape as well as colour.
+  for (const [x, dir] of [[min, 1], [max, -1]]) {
+    ctx.beginPath();
+    ctx.moveTo(x, FLOOR_Y + 2);
+    ctx.lineTo(x, FLOOR_Y - 34);
+    ink(ctx, 3.4);
+    ink(ctx, 1.4, '#ffffff');
+    ctx.beginPath();
+    ctx.moveTo(x, FLOOR_Y - 34);
+    ctx.lineTo(x + dir * 17, FLOOR_Y - 27.5);
+    ctx.lineTo(x, FLOOR_Y - 21);
+    ctx.closePath();
+    ctx.fillStyle = '#ffb703';
+    ctx.fill();
+    ink(ctx, 1.8);
   }
   ctx.restore();
+}
 
-  // 7. Grumpy Protons with faces and mud zones
-  for (const atom of atoms) {
-    const cloud = resolveCloudProfile(atom.cloud);
-    if (cloud) {
-      // Mud zone: brown/green swirly gradient
-      const mudGrad = ctx.createRadialGradient(atom.x, atom.y, 10, atom.x, atom.y, cloud.maxR);
-      mudGrad.addColorStop(0, 'rgba(80, 120, 40, 0.06)');
-      mudGrad.addColorStop(cloud.peakR / cloud.maxR, `rgba(100, 140, 50, ${0.22 * cloud.strength})`);
-      mudGrad.addColorStop(0.8, `rgba(60, 100, 30, ${0.07 * cloud.strength})`);
-      mudGrad.addColorStop(1, 'rgba(60, 100, 30, 0)');
-      ctx.fillStyle = mudGrad;
-      ctx.beginPath();
-      ctx.arc(atom.x, atom.y, cloud.maxR, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Mud zone border ring (dashed)
-      ctx.save();
-      ctx.setLineDash([6, 8]);
-      ctx.strokeStyle = `rgba(100, 140, 50, ${0.3 * cloud.strength})`;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(atom.x, atom.y, cloud.maxR * 0.75, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    // Proton body
-    const isHeavy = atom.Z > 20;
-    const protonR = isHeavy ? 18 : 12;
-    const bodyColor = isHeavy ? '#E53935' : '#43A047';
-    const darkColor = isHeavy ? '#B71C1C' : '#1B5E20';
-
-    // Glow
-    ctx.shadowColor = isHeavy ? '#FF5252' : '#69F0AE';
-    ctx.shadowBlur = 12;
-    ctx.fillStyle = bodyColor;
-    ctx.beginPath();
-    ctx.arc(atom.x, atom.y, protonR, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.shadowBlur = 0;
-
-    // Dark border
-    ctx.strokeStyle = darkColor;
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    // Highlight (top-left sheen)
-    const highlightGrad = ctx.createRadialGradient(
-      atom.x - protonR * 0.35, atom.y - protonR * 0.35, 0,
-      atom.x, atom.y, protonR
-    );
-    highlightGrad.addColorStop(0, 'rgba(255,255,255,0.45)');
-    highlightGrad.addColorStop(0.5, 'rgba(255,255,255,0.05)');
-    highlightGrad.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = highlightGrad;
-    ctx.beginPath();
-    ctx.arc(atom.x, atom.y, protonR, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Angry eyebrows
-    const eyeOffY = atom.y - protonR * 0.2;
-    const eyeSpacing = protonR * 0.35;
-    ctx.strokeStyle = darkColor;
-    ctx.lineWidth = 1.8;
-    // Left eyebrow (angled down toward center = angry)
-    ctx.beginPath();
-    ctx.moveTo(atom.x - eyeSpacing - protonR * 0.2, eyeOffY - protonR * 0.4);
-    ctx.lineTo(atom.x - eyeSpacing + protonR * 0.15, eyeOffY - protonR * 0.2);
-    ctx.stroke();
-    // Right eyebrow
-    ctx.beginPath();
-    ctx.moveTo(atom.x + eyeSpacing - protonR * 0.15, eyeOffY - protonR * 0.2);
-    ctx.lineTo(atom.x + eyeSpacing + protonR * 0.2, eyeOffY - protonR * 0.4);
-    ctx.stroke();
-
-    // Eyes (small dots)
-    ctx.fillStyle = darkColor;
-    ctx.beginPath(); ctx.arc(atom.x - eyeSpacing, eyeOffY, protonR * 0.13, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(atom.x + eyeSpacing, eyeOffY, protonR * 0.13, 0, Math.PI * 2); ctx.fill();
-
-    // Grumpy frown
-    ctx.strokeStyle = darkColor;
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.arc(atom.x, atom.y + protonR * 0.35, protonR * 0.35, Math.PI * 0.15, Math.PI * 0.85);
-    ctx.stroke();
-
-    // Atom label
-    if (atom.label) {
-      ctx.fillStyle = 'rgba(20, 40, 70, 0.85)';
-      ctx.font = 'bold 10px ui-monospace, SFMono-Regular, Menlo, monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText(atom.label, atom.x, atom.y + protonR + 14);
-    }
+function drawWall(ctx: Ctx, { x, y, w, h }: Wall): void {
+  const edge: number[][] = [];
+  const jag = (i: number) => (rand(x + y * 3 + i * 1.9) - 0.5) * 5;
+  const n = Math.max(2, Math.round(w / 17));
+  for (let i = 0; i <= n; i++) edge.push([x + (w * i) / n, y + (i % n ? jag(i) : 2)]);
+  for (let i = n; i >= 0; i--) edge.push([x + (w * i) / n, y + h + (i % n ? jag(i + 50) : -2)]);
+  // Crystals glow at the ends, so the gaps are easy to spot.
+  const ends = [[x + 9, -0.25], [x + w - 9, 0.25]].filter(([cx]) => cx > DETECTOR_MIN_X + 20 && cx < DETECTOR_MAX_X - 20);
+  for (const [cx, lean] of ends) {
+    glow(ctx, cx, y - 6, 42, '110,235,255', 0.5);
+    crystal(ctx, cx, y + 3, 23, lean, '#c9fbff', '#4fb4ea');
+    crystal(ctx, cx - lean * 38, y + 3, 14, -lean, '#ffc9f3', '#cf62cf');
   }
-
-  const gunX = CENTER_X + impactPm;
+  const g = ctx.createLinearGradient(0, y, 0, y + h);
+  g.addColorStop(0, '#d6ceff');
+  g.addColorStop(0.35, '#9385ea');
+  g.addColorStop(1, '#5a4bb0');
+  poly(ctx, edge, g);
+  ink(ctx, 7, 'rgba(200,220,255,.5)'); // Rim light: rock has to stand out from the night sky
+  ink(ctx, 2.6);
   ctx.save();
-  ctx.fillStyle = '#90A4AE'; ctx.fillRect(CENTER_X - 156, 2, 312, 5);
-  ctx.fillStyle = '#455A64'; ctx.fillRect(gunX - 9, 0, 18, 9);
-  ctx.strokeStyle = 'rgba(0,120,70,0.35)'; ctx.setLineDash([4, 7]);
-  ctx.beginPath(); ctx.moveTo(gunX, GUN_Y); ctx.lineTo(gunX, CENTER_Y); ctx.stroke(); ctx.setLineDash([]);
-  drawParachute(ctx, gunX, GUN_Y);
-  ctx.fillStyle = '#1A3A5C'; ctx.font = '700 9px ui-monospace, monospace'; ctx.textAlign = 'center';
-  ctx.fillText(`drop: ${impactPm > 0 ? '+' : ''}${impactPm} pm`, gunX, 51); ctx.restore();
-
-  if (goal) {
-    ctx.fillStyle = 'rgba(255,255,255,0.94)'; ctx.strokeStyle = '#00C853'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.roundRect(14, 12, 275, goal.loss ? 54 : 38, 6); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#1B5E20'; ctx.font = '800 11px ui-monospace, monospace'; ctx.textAlign = 'left';
-    ctx.fillText(`🪂 SAFE LANDING  x = ${goal.landing.min}–${goal.landing.max}`, 25, 34);
-    if (goal.loss) {
-      ctx.fillStyle = '#1565C0'; ctx.fillText(`AIR DRAG TOLL = ${goal.loss.min}–${goal.loss.max} eV`, 25, 54);
-    }
+  ctx.clip();
+  ctx.strokeStyle = 'rgba(255,255,255,.4)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  edge.slice(0, n + 1).forEach(([px, py], i) => (i ? ctx.lineTo(px, py + 3) : ctx.moveTo(px, py + 3)));
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(43,33,64,.35)';
+  for (let i = 1; i < n; i += 2) {
+    const cx = x + (w * (i + rand(x + i))) / n;
+    ctx.beginPath();
+    ctx.moveTo(cx, y + 5);
+    ctx.lineTo(cx + 5, y + h * 0.55);
+    ctx.lineTo(cx + 1, y + h);
+    ctx.stroke();
   }
+  ctx.restore();
+}
+
+/** Bouncing arrows over the pad: the goal reads without any text. */
+export function drawPadBeacon(ctx: Ctx, { landing: { min, max } }: Goal, t: number): void {
+  const mid = (min + max) / 2;
+  for (let i = 0; i < 3; i++) {
+    const p = (t * 0.7 + i / 3) % 1;
+    const y = FLOOR_Y - 62 + p * 34;
+    ctx.globalAlpha = Math.sin(p * Math.PI);
+    ctx.beginPath();
+    ctx.moveTo(mid - 11, y - 6);
+    ctx.lineTo(mid, y + 5);
+    ctx.lineTo(mid + 11, y - 6);
+    ink(ctx, 8, INK);
+    ink(ctx, 4, '#7dffb0');
+  }
+  ctx.globalAlpha = 1;
 }

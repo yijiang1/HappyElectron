@@ -1,33 +1,20 @@
 {
   "id": "w1-03",
   "world": 1,
-  "worldName": "1. First Flight",
-  "name": "Castle Flank Shot",
-  "brief": "At high energy, the electron bends too little even on a close pass. Reduce the energy, then fine-tune the impact parameter.",
-  "goalText": "🪂 Reach the Safe Landing Bar (x: 636–735)",
+  "name": "Slingshot",
+  "brief": "Both controls are yours now. Go slow, pass close, get flung.",
   "atoms": [
-    {
-      "x": 480,
-      "y": 270,
-      "Z": 79,
-      "cloud": false,
-      "label": "😠 Big Proton"
-    }
+    { "x": 430, "y": 190, "Z": 79 }
+  ],
+  "stars": [
+    { "x": 392, "y": 137 },
+    { "x": 510, "y": 325 },
+    { "x": 611, "y": 423 }
   ],
   "goal": {
-    "landing": {
-      "min": 636,
-      "max": 735
-    }
+    "landing": { "min": 627, "max": 727 }
   },
-  "beam": {
-    "minImpact": -30,
-    "maxImpact": 30,
-    "defaultImpact": 20,
-    "minEnergy": 40,
-    "maxEnergy": 160,
-    "defaultEnergy": 155
-  },
-  "par": 3,
-  "winNote": "🪂 Safe touchdown! Lower-energy electrons can bend more strongly in the same attractive field."
+  "beam": { "minEnergy": 30, "maxEnergy": 120, "energyStep": 2, "defaultEnergy": 110, "minImpact": -170, "maxImpact": -50, "defaultImpact": -150 },
+  "par": 4,
+  "winNote": "A slow, close pass swings you a long way. Rutherford discovered the atomic nucleus by spotting swings like this one."
 }

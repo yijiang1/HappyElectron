@@ -1,33 +1,18 @@
 {
   "id": "sandbox",
-  "world": 0,
+  "world": 1,
   "worldName": "Playground",
-  "name": "Proton Playground",
-  "brief": "Arrange the atoms and explore where your parachuting electron lands.",
-  "goalText": "🪂 Reach the Safe Landing Bar (x: 24–936)",
+  "name": "Playground",
+  "brief": "Drag the bodies around and explore where your parachuting electron lands.",
   "atoms": [
-    {
-      "x": 480,
-      "y": 270,
-      "Z": 79,
-      "cloud": true,
-      "label": "😠 Big Proton"
-    }
+    { "x": 420, "y": 210, "Z": 79 },
+    { "x": 640, "y": 330, "Z": -50 },
+    { "x": 270, "y": 350, "Z": 14, "cloud": true }
   ],
   "goal": {
-    "landing": {
-      "min": 24,
-      "max": 936
-    }
+    "landing": { "min": 24, "max": 936 }
   },
-  "beam": {
-    "minImpact": -150,
-    "maxImpact": 150,
-    "defaultImpact": -60,
-    "minEnergy": 20,
-    "maxEnergy": 300,
-    "defaultEnergy": 100
-  },
+  "beam": { "minEnergy": 20, "maxEnergy": 300, "energyStep": 2, "defaultEnergy": 60, "minImpact": -430, "maxImpact": 430, "defaultImpact": -110 },
   "par": 1,
-  "winNote": "🪂 Safe touchdown! Your Happy Electron made it onto the landing bar!"
+  "winNote": "Safe touchdown! Your Happy Electron made it to the ground."
 }

@@ -1,37 +1,21 @@
 {
   "id": "w3-01",
   "world": 3,
-  "worldName": "3. Mud Swamp",
   "name": "The Mud Toll",
-  "brief": "The electron cloud adds energy loss. Faster electrons generally lose less energy; match both the detector target and the loss window.",
-  "goalText": "🪂 Reach the Safe Landing Bar (x: 461–481) · Energy loss: 10–40 eV",
+  "brief": "Mud soaks up your energy: 60 eV and you’re stuck. Fast flyers stay cleaner.",
   "atoms": [
-    {
-      "x": 480,
-      "y": 270,
-      "Z": 79,
-      "cloud": true,
-      "label": "💧 Muddy Proton"
-    }
+    { "x": 480, "y": 270, "Z": 79, "cloud": true }
+  ],
+  "stars": [
+    { "x": 448, "y": 169 },
+    { "x": 455, "y": 288 },
+    { "x": 485, "y": 401 }
   ],
   "goal": {
-    "landing": {
-      "min": 461,
-      "max": 481
-    },
-    "loss": {
-      "min": 10,
-      "max": 40
-    }
+    "landing": { "min": 466, "max": 556 },
+    "loss": { "min": 0, "max": 40 }
   },
-  "beam": {
-    "minImpact": -140,
-    "maxImpact": -40,
-    "defaultImpact": -80,
-    "minEnergy": 60,
-    "maxEnergy": 250,
-    "defaultEnergy": 140
-  },
+  "beam": { "minEnergy": 60, "maxEnergy": 300, "energyStep": 5, "defaultEnergy": 70, "minImpact": -120, "maxImpact": -20, "defaultImpact": -60 },
   "par": 4,
-  "winNote": "🪂 Safe touchdown! Landing position and energy loss measure different parts of the interaction."
+  "winNote": "That mud is the atom’s electron cloud. Faster electrons lose less energy crossing it, one reason microscopes run at high voltage."
 }

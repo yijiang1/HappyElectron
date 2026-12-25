@@ -1,244 +1,80 @@
 import React, { useState } from 'react';
+import { ListOrdered, Microscope, Play, Settings, Shapes, Volume2, VolumeX } from 'lucide-react';
 import { useGame } from '../game/store';
-import { Volume2, VolumeX, FastForward, Info, Table, Compass, Play, Sliders } from 'lucide-react';
-import { ShotLogModal } from './ShotLogModal';
+import { GameSettings, GameState } from '../game/types';
 import { HonestyModal } from './HonestyModal';
+import { Modal } from './Modal';
+import { ShotLogModal } from './ShotLogModal';
+
+const PAGES: { id: GameState['activePage']; name: string; Icon: typeof Play }[] = [
+  { id: 'play', name: 'Adventure', Icon: Play },
+  { id: 'sandbox', name: 'Playground', Icon: Shapes },
+  // Hidden for now. To bring the Lab back, add: { id: 'tune', name: 'Lab', Icon: FlaskConical }
+];
 
 export const Header: React.FC = () => {
-  const { state, dispatch } = useGame();
-  const [showLogs, setShowLogs] = useState(false);
-  const [showHonesty, setShowHonesty] = useState(false);
-
-  const toggleAudio = () => {
-    dispatch({
-      type: 'UPDATE_SETTINGS',
-      settings: { audioMuted: !state.settings.audioMuted },
-    });
-  };
-
-  const cycleSpeed = () => {
-    const speeds = [0.6, 1.0, 1.5, 2.0];
-    const currentIndex = speeds.indexOf(state.settings.speedMultiplier);
-    const nextSpeed = speeds[(currentIndex + 1) % speeds.length];
-    dispatch({
-      type: 'UPDATE_SETTINGS',
-      settings: { speedMultiplier: nextSpeed },
-    });
-  };
-
-  const toggleReducedMotion = () => {
-    dispatch({
-      type: 'UPDATE_SETTINGS',
-      settings: { reducedMotion: !state.settings.reducedMotion },
-    });
-  };
+  const { state: { settings, activePage }, dispatch } = useGame();
+  const [open, setOpen] = useState<'menu' | 'log' | 'science' | null>(null);
+  const update = (change: Partial<GameSettings>) => dispatch({ type: 'UPDATE_SETTINGS', settings: change });
+  const close = () => setOpen(null);
 
   return (
-    <>
-      <header
-        style={{
-          padding: '12px 20px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: 12,
-          borderBottom: '1px solid #90CAF9',
-          background: '#D8D1C2',
-        }}
-      >
-        {/* Title and Tagline */}
-        <div style={{ display: 'flex', alignItems: 'baseline', gap: 14, flexWrap: 'wrap' }}>
-          <div
-            style={{
-              fontSize: 22,
-              fontWeight: 800,
-              letterSpacing: '0.04em',
-              color: '#1A3A5C',
-              fontFamily: "'Courier New', Courier, monospace",
-            }}
-          >
-            🪂 HAPPY ELECTRON
+    <header className="topbar">
+      <div className="brand">
+        <svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true">
+          <path d="M5 17a15 14 0 0 1 30 0q-3.8-3-7.500 0q-3.800-3-7.500 0q-3.800-3-7.500 0q-3.800-3-7.500 0Z" fill="#ff5563" stroke="#2b2140" strokeWidth="2" strokeLinejoin="round" />
+          <path d="M12.500 16.500C13 8 16 4 20 3.200C24 4 27 8 27.500 16.500q-3.800-2.800-7.500 .5q-3.700-3.300-7.500-.5Z" fill="#fff6e6" stroke="#2b2140" strokeWidth="1.600" />
+          <path d="M6 17.500 14 28M34 17.500 26 28" stroke="#2b2140" strokeWidth="1.600" />
+          <circle cx="20" cy="30" r="8" fill="#ffd23c" stroke="#2b2140" strokeWidth="2" />
+          <circle cx="17.200" cy="29" r="1.400" fill="#2b2140" /><circle cx="22.800" cy="29" r="1.400" fill="#2b2140" />
+          <path d="M17 32.500q3 2.800 6 0" stroke="#2b2140" strokeWidth="1.600" fill="none" strokeLinecap="round" />
+        </svg>
+        <span>Happy Electron</span>
+      </div>
+
+      <nav className="tabs" aria-label="Modes">
+        {PAGES.map(({ id, name, Icon }) => (
+          <button key={id} aria-current={activePage === id ? 'page' : undefined} onClick={() => dispatch({ type: 'SET_PAGE', page: id })}>
+            <Icon size={18} aria-hidden="true" /> <span>{name}</span>
+          </button>
+        ))}
+      </nav>
+
+      <div className="tools">
+        <button className="btn icon" onClick={() => update({ audioMuted: !settings.audioMuted })} aria-label={settings.audioMuted ? 'Turn sound on' : 'Turn sound off'}>
+          {settings.audioMuted ? <VolumeX size={20} /> : <Volume2 size={20} />}
+        </button>
+        <button className="btn icon" onClick={() => setOpen('menu')} aria-label="Menu"><Settings size={20} /></button>
+      </div>
+
+      {open === 'menu' && (
+        <Modal title="Menu" className="menu" onClose={close}>
+          <fieldset className="segmented">
+            <legend>Flight speed</legend>
+            {[0.6, 1, 1.5, 2].map((speed) => (
+              <label key={speed}>
+                <input type="radio" name="speed" checked={settings.speedMultiplier === speed} onChange={() => update({ speedMultiplier: speed })} />
+                <span>{speed}×</span>
+              </label>
+            ))}
+          </fieldset>
+          <label className="switch">
+            <input type="checkbox" checked={settings.showAimGuide} onChange={(e) => update({ showAimGuide: e.target.checked })} />
+            <span><b>Aim guide</b>Dots show where you’d land if nothing pulled or pushed you.</span>
+          </label>
+          <label className="switch">
+            <input type="checkbox" checked={settings.reducedMotion} onChange={(e) => update({ reducedMotion: e.target.checked })} />
+            <span><b>Reduce motion</b>Skip the flight and show the finished path straight away.</span>
+          </label>
+          <div className="menu-links">
+            <button className="btn" onClick={() => setOpen('log')}><ListOrdered size={18} /> Flight log</button>
+            <button className="btn" onClick={() => setOpen('science')}><Microscope size={18} /> The science</button>
           </div>
-          <div
-            style={{
-              fontSize: 12.5,
-              color: '#2E7D32',
-              fontWeight: 600,
-            }}
-          >
-            Parachute Coulomb Physics · Guide the Electron to the Safe Landing Bar!
-          </div>
-        </div>
-
-        {/* Navigation & Utilities */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          {/* Mode Switcher */}
-          <div
-            style={{
-              display: 'flex',
-              background: '#C8DDF0',
-              borderRadius: 6,
-              padding: 2,
-              border: '1px solid #90CAF9',
-            }}
-          >
-            <button
-              onClick={() => dispatch({ type: 'SET_PAGE', page: 'play' })}
-              style={{
-                padding: '4px 10px',
-                borderRadius: 4,
-                border: 'none',
-                background: state.activePage === 'play' ? '#1565C0' : 'transparent',
-                color: state.activePage === 'play' ? '#FFFFFF' : '#1A3A5C',
-                fontWeight: 600,
-                fontSize: 12,
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 4,
-              }}
-            >
-              <Play size={13} /> Adventure
-            </button>
-            <button
-              onClick={() => dispatch({ type: 'SET_PAGE', page: 'sandbox' })}
-              style={{
-                padding: '4px 10px',
-                borderRadius: 4,
-                border: 'none',
-                background: state.activePage === 'sandbox' ? '#1565C0' : 'transparent',
-                color: state.activePage === 'sandbox' ? '#FFFFFF' : '#1A3A5C',
-                fontWeight: 600,
-                fontSize: 12,
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 4,
-              }}
-            >
-              <Compass size={13} /> Playground
-            </button>
-            <button
-              onClick={() => dispatch({ type: 'SET_PAGE', page: 'tune' })}
-              style={{
-                padding: '4px 10px',
-                borderRadius: 4,
-                border: 'none',
-                background: state.activePage === 'tune' ? '#1565C0' : 'transparent',
-                color: state.activePage === 'tune' ? '#FFFFFF' : '#1A3A5C',
-                fontWeight: 600,
-                fontSize: 12,
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 4,
-              }}
-            >
-              <Sliders size={13} /> Lab
-            </button>
-          </div>
-
-          {/* Speed Toggle */}
-          <button
-            onClick={cycleSpeed}
-            title="Playback Speed"
-            style={{
-              padding: '4px 8px',
-              borderRadius: 6,
-              border: '1px solid #90CAF9',
-              background: '#C8DDF0',
-              color: '#1A3A5C',
-              fontSize: 12,
-              fontWeight: 600,
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 4,
-            }}
-          >
-            <FastForward size={13} /> {state.settings.speedMultiplier}×
-          </button>
-
-          {/* Reduced Motion */}
-          <button
-            onClick={toggleReducedMotion}
-            title="Toggle Instant / Animated Flight"
-            style={{
-              padding: '4px 8px',
-              borderRadius: 6,
-              border: '1px solid #90CAF9',
-              background: state.settings.reducedMotion ? '#1565C0' : '#C8DDF0',
-              color: state.settings.reducedMotion ? '#FFFFFF' : '#1A3A5C',
-              fontSize: 12,
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
-          >
-            {state.settings.reducedMotion ? 'Instant Flight' : 'Animated'}
-          </button>
-
-          {/* Audio Toggle */}
-          <button
-            onClick={toggleAudio}
-            title={state.settings.audioMuted ? 'Unmute Audio' : 'Mute Audio'}
-            style={{
-              padding: '5px 8px',
-              borderRadius: 6,
-              border: '1px solid #90CAF9',
-              background: state.settings.audioMuted ? '#B8D4EC' : '#C8DDF0',
-              color: '#1A3A5C',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-            }}
-          >
-            {state.settings.audioMuted ? <VolumeX size={15} /> : <Volume2 size={15} />}
-          </button>
-
-          {/* Flight Log */}
-          <button
-            onClick={() => setShowLogs(true)}
-            title="View Flight History & Export CSV"
-            style={{
-              padding: '4px 10px',
-              borderRadius: 6,
-              border: '1px solid #90CAF9',
-              background: '#C8DDF0',
-              color: '#1A3A5C',
-              fontSize: 12,
-              fontWeight: 600,
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 5,
-            }}
-          >
-            <Table size={14} /> Flight Log
-          </button>
-
-          {/* Science Guide */}
-          <button
-            onClick={() => setShowHonesty(true)}
-            title="Physics Simulation Principles"
-            style={{
-              padding: '4px 8px',
-              borderRadius: 6,
-              border: '1px solid #90CAF9',
-              background: '#C8DDF0',
-              color: '#1A3A5C',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-            }}
-          >
-            <Info size={15} />
-          </button>
-        </div>
-      </header>
-
-      {showLogs && <ShotLogModal onClose={() => setShowLogs(false)} />}
-      {showHonesty && <HonestyModal onClose={() => setShowHonesty(false)} />}
-    </>
+          <p className="keys"><kbd>space</kbd> drop or skip <kbd>←</kbd><kbd>→</kbd> drop spot <kbd>↑</kbd><kbd>↓</kbd> power <kbd>shift</kbd> bigger steps</p>
+        </Modal>
+      )}
+      {open === 'log' && <ShotLogModal onClose={close} />}
+      {open === 'science' && <HonestyModal onClose={close} />}
+    </header>
   );
 };

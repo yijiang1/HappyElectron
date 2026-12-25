@@ -1,40 +1,22 @@
 {
   "id": "w2-03",
   "world": 2,
-  "worldName": "2. Proton Village",
   "name": "The Proton Gate",
-  "brief": "The two nuclei compete for the trajectory. Find an energy that reaches the narrow central target, then refine your drop position.",
-  "goalText": "🪂 Reach the Safe Landing Bar (x: 472–490)",
+  "brief": "Sneak between the two guards and hook around the boss below.",
   "atoms": [
-    {
-      "x": 410,
-      "y": 270,
-      "Z": 79,
-      "cloud": false,
-      "label": "😠 Gate Left"
-    },
-    {
-      "x": 550,
-      "y": 270,
-      "Z": 79,
-      "cloud": false,
-      "label": "😠 Gate Right"
-    }
+    { "x": 400, "y": 195, "Z": 79 },
+    { "x": 570, "y": 195, "Z": 79 },
+    { "x": 560, "y": 427, "Z": 79 }
+  ],
+  "stars": [
+    { "x": 519, "y": 163 },
+    { "x": 559, "y": 310 },
+    { "x": 592, "y": 429 }
   ],
   "goal": {
-    "landing": {
-      "min": 472,
-      "max": 490
-    }
+    "landing": { "min": 538, "max": 618 }
   },
-  "beam": {
-    "minImpact": -110,
-    "maxImpact": -90,
-    "defaultImpact": -110,
-    "minEnergy": 20,
-    "maxEnergy": 300,
-    "defaultEnergy": 80
-  },
-  "par": 4,
-  "winNote": "🪂 Safe touchdown! The forces from both nuclei combine along the entire trajectory."
+  "beam": { "minEnergy": 24, "maxEnergy": 150, "energyStep": 2, "defaultEnergy": 36, "minImpact": -60, "maxImpact": 70, "defaultImpact": -20 },
+  "par": 5,
+  "winNote": "Halfway between two equal protons their sideways pulls cancel out. That’s why the middle of the gate feels so calm."
 }

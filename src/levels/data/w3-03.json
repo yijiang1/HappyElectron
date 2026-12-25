@@ -1,37 +1,22 @@
 {
   "id": "w3-03",
   "world": 3,
-  "worldName": "3. Mud Swamp",
-  "name": "Clean Ricochet",
-  "brief": "A strong deflection and a low loss are competing goals. Try an intermediate energy and a close pass, then inspect the trail.",
-  "goalText": "🪂 Reach the Safe Landing Bar (x: 572–590) · Energy loss: 0–36 eV",
+  "name": "Under the Swamp",
+  "brief": "The short way down is filthy. Swing in from the far left and land clean.",
   "atoms": [
-    {
-      "x": 480,
-      "y": 270,
-      "Z": 79,
-      "cloud": true,
-      "label": "💧 Mud Boss"
-    }
+    { "x": 347, "y": 185, "Z": 79 },
+    { "x": 530, "y": 210, "Z": 6, "cloud": true }
+  ],
+  "stars": [
+    { "x": 316, "y": 233 },
+    { "x": 390, "y": 338 },
+    { "x": 466, "y": 432 }
   ],
   "goal": {
-    "landing": {
-      "min": 572,
-      "max": 590
-    },
-    "loss": {
-      "min": 0,
-      "max": 36
-    }
+    "landing": { "min": 460, "max": 560 },
+    "loss": { "min": 0, "max": 10 }
   },
-  "beam": {
-    "minImpact": -60,
-    "maxImpact": 40,
-    "defaultImpact": -40,
-    "minEnergy": 100,
-    "maxEnergy": 300,
-    "defaultEnergy": 140
-  },
-  "par": 4,
-  "winNote": "🪂 Safe touchdown! The successful path balances deflection against energy loss."
+  "beam": { "minEnergy": 24, "maxEnergy": 140, "energyStep": 2, "defaultEnergy": 110, "minImpact": -240, "maxImpact": 60, "defaultImpact": 20 },
+  "par": 6,
+  "winNote": "A big turn, and it cost you nothing. Elastic scattering changes your direction without taking your energy."
 }

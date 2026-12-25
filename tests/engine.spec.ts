@@ -1,14 +1,14 @@
 import { describe, it, expect } from 'vitest';
 import { simulateShot } from '../src/engine/integrate';
+import { starPickups } from '../src/engine/goals';
 import { Scene, BeamParams } from '../src/engine/types';
-import { WORLD_WIDTH, WORLD_HEIGHT, CENTER_X, CENTER_Y, COULOMB_A, SOFT2, FLOOR_Y } from '../src/engine/constants';
+import { CENTER_X, CENTER_Y, COULOMB_A, SOFT2, FLOOR_Y, WALL_PAD } from '../src/engine/constants';
 import { LEVELS } from '../src/levels';
 import { LevelSchema } from '../src/levels/schema';
 
 describe('Physics Engine: Core Invariants', () => {
   const sampleScene: Scene = {
     atoms: [{ x: CENTER_X, y: CENTER_Y, Z: 79, cloud: false }],
-    bounds: { w: WORLD_WIDTH, h: WORLD_HEIGHT },
   };
 
   it('is bit-deterministic: identical inputs produce identical outputs', () => {
@@ -73,7 +73,6 @@ describe('Physics Engine: Core Invariants', () => {
           cloud: { peakR: 70, width: 40, maxR: 160, strength: 1 },
         },
       ],
-      bounds: { w: WORLD_WIDTH, h: WORLD_HEIGHT },
     };
 
     const impact = -70; // Peak density radius pass
@@ -85,11 +84,37 @@ describe('Physics Engine: Core Invariants', () => {
     // Faster electrons must pay less energy loss per path
     expect(fastShot.lossEV).toBeLessThan(slowShot.lossEV);
   });
+
+  it('stops the electron at the edge of a wall, and only there', () => {
+    const wall = { x: 400, y: 200, w: 100, h: 20 };
+    const drop = (x: number) => simulateShot({ atoms: [], walls: [wall] }, { energyKeV: 100, impactPm: x - CENTER_X });
+    for (const x of [400 - WALL_PAD, 450, 500 + WALL_PAD]) {
+      const shot = drop(x);
+      expect(shot.outcome).toBe('blocked');
+      expect(shot.marker).toBeNull();
+      expect(Math.abs(shot.trail[shot.trail.length - 1] - (200 - WALL_PAD))).toBeLessThan(1);
+    }
+    for (const x of [399 - WALL_PAD, 501 + WALL_PAD]) expect(drop(x).landingX).toBeCloseTo(x, 8);
+  });
+
+  it('pushes away from a negative body and pulls toward a positive one', () => {
+    const bend = (Z: number) => simulateShot({ atoms: [{ ...sampleScene.atoms[0], Z }] }, { energyKeV: 100, impactPm: -90 }).finalVx;
+    expect(bend(50)).toBeGreaterThan(20);
+    expect(bend(-50)).toBeLessThan(-20);
+  });
+
+  it('picks up only the stars the path reaches, at the moment it reaches them', () => {
+    const { trail } = simulateShot({ atoms: [] }, { energyKeV: 100, impactPm: 0 });
+    const [near, late, far] = starPickups(trail, [{ x: 470, y: 150 }, { x: 490, y: 400 }, { x: 540, y: 300 }]);
+    expect(near).toBeGreaterThan(0);
+    expect(late).toBeGreaterThan(near);
+    expect(far).toBe(-1);
+  });
 });
 
 describe('Level Validation', () => {
   it('validates all campaign levels against the Zod schema', () => {
-    expect(LEVELS.length).toBe(12);
+    expect(LEVELS.length).toBe(15);
     for (const level of LEVELS) {
       const result = LevelSchema.safeParse(level);
       expect(result.success, `Level ${level.id} failed validation`).toBe(true);
@@ -98,13 +123,9 @@ describe('Level Validation', () => {
     }
   });
 
-  it('registers a flat-surface hit on Level 1-03 (80 keV, -17 pm)', () => {
+  it('registers a flat-surface hit on Level 1-03 (56 keV, -82 pm)', () => {
     const lvl103 = LEVELS.find((l) => l.id === 'w1-03')!;
-    const scene: Scene = {
-      atoms: lvl103.atoms,
-      bounds: { w: WORLD_WIDTH, h: WORLD_HEIGHT },
-    };
-    const shot = simulateShot(scene, { energyKeV: 80, impactPm: -17 }, lvl103.goal);
+    const shot = simulateShot(lvl103, { energyKeV: 56, impactPm: -82 }, lvl103.goal);
 
     expect(shot.outcome).toBe('exited');
     expect(shot.marker).toBeDefined();
@@ -117,11 +138,8 @@ describe('Level Validation', () => {
 
   it('records cumulative loss aligned with every rendered trail point', () => {
     const level = LEVELS.find((l) => l.id === 'w3-01')!;
-    const shot = simulateShot(
-      { atoms: level.atoms, bounds: { w: WORLD_WIDTH, h: WORLD_HEIGHT } },
-      { energyKeV: 140, impactPm: -80 },
-      level.goal
-    );
+    const shot = simulateShot(level, { energyKeV: 140, impactPm: -80 }, level.goal);
+    expect(shot.lossEV).toBeGreaterThan(0);
     expect(shot.losses.length).toBe(shot.trail.length / 2);
     expect(shot.losses[0]).toBe(0);
     expect(shot.losses[shot.losses.length - 1]).toBeCloseTo(shot.lossEV, 4);
@@ -132,9 +150,9 @@ describe('Level Validation', () => {
 
   it('ends every exited trail and marker on the same detector point', () => {
     for (const level of LEVELS) {
-      const scene = { atoms: level.atoms, bounds: { w: WORLD_WIDTH, h: WORLD_HEIGHT } };
-      for (const impactPm of [level.beam?.minImpact ?? -150, level.beam?.defaultImpact ?? 0, level.beam?.maxImpact ?? 150]) {
-        const shot = simulateShot(scene, { energyKeV: level.beam?.defaultEnergy ?? 100, impactPm }, level.goal);
+      const { minImpact, defaultImpact, maxImpact, defaultEnergy } = level.beam;
+      for (const impactPm of [minImpact, defaultImpact, maxImpact]) {
+        const shot = simulateShot(level, { energyKeV: defaultEnergy, impactPm }, level.goal);
         if (shot.outcome !== 'exited') continue;
         const endX = shot.trail[shot.trail.length - 2];
         const endY = shot.trail[shot.trail.length - 1];

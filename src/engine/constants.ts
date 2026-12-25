@@ -19,6 +19,8 @@ export const GUN_X = 36;
 export const GUN_Y = 36;
 export const BOUND_MARGIN = 0;
 export const FLOOR_Y = 486;
+export const WALL_PAD = 8; // Walls stop the electron's body, not just its centre
+export const STAR_REACH = 24; // Centre-to-centre pickup distance (drawn electron touching drawn star)
 
 export const DEFAULT_CLOUD: CloudProfile = {
   peakR: 70,

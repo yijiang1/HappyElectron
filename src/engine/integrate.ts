@@ -14,6 +14,7 @@ import {
   MAX_STEPS,
   GUN_Y,
   BOUND_MARGIN,
+  WALL_PAD,
 } from './constants';
 import { resolveCloudProfile, calculateStepLoss } from './loss';
 import { evaluateGoal, computeExitMarker } from './goals';
@@ -53,6 +54,10 @@ export function simulateShot(
     };
   });
 
+  const walls = (scene.walls ?? []).map((w) => ({
+    x0: w.x - WALL_PAD, x1: w.x + w.w + WALL_PAD, y0: w.y - WALL_PAD, y1: w.y + w.h + WALL_PAD,
+  }));
+
   // Buffers for trail and speed (only allocated if recording trail)
   const pointsX: number[] = shouldRecordTrail ? [px] : [];
   const pointsY: number[] = shouldRecordTrail ? [py] : [];
@@ -60,9 +65,9 @@ export function simulateShot(
   const lossesList: number[] = shouldRecordTrail ? [0] : [];
 
   const minX = -BOUND_MARGIN;
-  const maxX = (scene.bounds?.w ?? WORLD_WIDTH) + BOUND_MARGIN;
+  const maxX = WORLD_WIDTH + BOUND_MARGIN;
   const minY = -BOUND_MARGIN;
-  const maxY = (scene.bounds?.h ?? WORLD_HEIGHT) + BOUND_MARGIN;
+  const maxY = WORLD_HEIGHT + BOUND_MARGIN;
 
   const RECORD_INTERVAL = 2;
 
@@ -108,6 +113,12 @@ export function simulateShot(
 
     if (loss >= ABSORB_EV) {
       outcome = 'absorbed';
+      break;
+    }
+
+    // Steps are ~1 px or less, so a point test cannot tunnel through a wall.
+    if (walls.some((w) => px >= w.x0 && px <= w.x1 && py >= w.y0 && py <= w.y1)) {
+      outcome = 'blocked';
       break;
     }
 

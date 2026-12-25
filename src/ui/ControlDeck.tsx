@@ -1,380 +1,61 @@
-import React from 'react';
-import { useGame } from '../game/store';
-import { LEVELS } from '../levels';
-import { sound } from '../audio/sound';
-import { Play as PlayIcon, ChevronRight, Zap } from 'lucide-react';
+import React, { useEffect, useRef } from 'react';
+import { BeamControls, BeamControlsProps } from './BeamControls';
 
-interface ControlDeckProps {
+interface ControlDeckProps extends Omit<BeamControlsProps, 'busy'> {
+  flying: boolean;
   onFire: () => void;
-  currentLiveLoss?: number;
+  /** The one line of text that talks to the player. */
+  message: string;
+  tone: 'brief' | 'good' | 'bad';
 }
 
-export const ControlDeck: React.FC<ControlDeckProps> = ({
-  onFire,
-  currentLiveLoss = 0,
-}) => {
-  const { state, dispatch } = useGame();
-  const { energy, impact, isFiring, activeResult, currentLevelId } = state;
-  const currentLvl = LEVELS.find((l) => l.id === currentLevelId) || LEVELS[0];
-  const currentIndex = LEVELS.findIndex((l) => l.id === currentLevelId);
-  const nextLevel = LEVELS[currentIndex + 1];
+/** The dock under the arena, plus the keyboard shortcuts that mirror it. */
+export const ControlDeck: React.FC<ControlDeckProps> = (props) => {
+  const { flying, onFire, message, tone, ...controls } = props;
+  const latest = useRef(props);
+  latest.current = props;
 
-  const minEnergy = currentLvl.beam?.minEnergy ?? 20;
-  const maxEnergy = currentLvl.beam?.maxEnergy ?? 300;
-  const energyStep = currentLvl.beam?.energyStep ?? 5;
-
-  const minImpact = currentLvl.beam?.minImpact ?? -150;
-  const maxImpact = currentLvl.beam?.maxImpact ?? 150;
-  const impactStep = currentLvl.beam?.impactStep ?? 1;
-
-  const isHit = !isFiring && activeResult?.marker?.hit;
-
-  const handleEnergyChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    dispatch({ type: 'SET_ENERGY', energy: Number(e.target.value) });
-  };
-
-  const handleImpactChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    dispatch({ type: 'SET_IMPACT', impact: Number(e.target.value) });
-  };
-
-  const nudgeImpact = (delta: number) => {
-    if (isFiring) return;
-    sound.playClick();
-    const nextImpact = Math.max(minImpact, Math.min(maxImpact, impact + delta));
-    dispatch({ type: 'SET_IMPACT', impact: nextImpact });
-  };
-
-  const nudgeEnergy = (delta: number) => {
-    if (isFiring) return;
-    sound.playClick();
-    const nextEnergy = Math.max(minEnergy, Math.min(maxEnergy, energy + delta));
-    dispatch({ type: 'SET_ENERGY', energy: nextEnergy });
-  };
-
-  const handleNextLevel = () => {
-    if (nextLevel) {
-      dispatch({ type: 'SET_LEVEL', levelId: nextLevel.id });
-    }
-  };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const { beam, energy, impact, onEnergy, onImpact } = latest.current;
+      const target = e.target as HTMLElement;
+      if (e.metaKey || e.ctrlKey || e.altKey || document.querySelector('dialog[open]')) return;
+      if (target.matches('select, textarea, input:not([type="range"])')) return;
+      if (e.code === 'Space') {
+        if (target.closest('button, a')) return; // Space already presses the focused button
+        e.preventDefault();
+        if (!e.repeat) latest.current.onFire();
+        return;
+      }
+      if (target.matches('input')) return; // A focused slider handles its own arrows
+      const move = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowDown: [0, -1], ArrowUp: [0, 1] }[e.code];
+      if (!move) return;
+      e.preventDefault();
+      if (latest.current.flying) return;
+      if (move[0]) onImpact(impact + move[0] * (e.shiftKey ? 10 : 1));
+      else onEnergy(energy + move[1] * beam.energyStep * (e.shiftKey ? 5 : 1));
+    };
+    // After a click or drag, hand the keyboard back to the game so Space always drops.
+    const onPointerUp = () => {
+      const active = document.activeElement as HTMLElement | null;
+      if (active?.matches('button, input[type="range"]') && !active.closest('dialog')) active.blur();
+    };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('pointerup', onPointerUp);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('pointerup', onPointerUp);
+    };
+  }, []);
 
   return (
-    <div
-      style={{
-        background: '#FFFFFF',
-        borderRadius: 10,
-        padding: '12px 14px',
-        border: '1px solid #B0C4DE',
-        boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 10,
-        width: '100%',
-      }}
-    >
-      {/* 1. Primary Big Tactile Launch Button (Eye-level, zero scrolling!) */}
-      <button
-        onClick={onFire}
-        disabled={isFiring}
-        style={{
-          width: '100%',
-          padding: '14px 12px',
-          borderRadius: 8,
-          border: '2px solid #00C853',
-          background: isFiring
-            ? '#81C784'
-            : 'linear-gradient(180deg, #10B981 0%, #059669 100%)',
-          color: '#FFFFFF',
-          fontSize: 16,
-          fontWeight: 800,
-          letterSpacing: '0.04em',
-          cursor: isFiring ? 'wait' : 'pointer',
-          boxShadow: isFiring
-            ? 'none'
-            : '0 4px 0 #047857, 0 5px 10px rgba(16, 185, 129, 0.3)',
-          transform: isFiring ? 'translateY(2px)' : 'none',
-          transition: 'all 0.1s ease',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 8,
-        }}
-      >
-        {isFiring ? <Zap size={18} className="animate-spin" /> : <PlayIcon size={18} fill="#FFF" />}
-        <span>{isFiring ? '🪂 PARACHUTE IN FLIGHT…' : '🪂 DROP ELECTRON!'}</span>
-        <span style={{ fontSize: 10, background: 'rgba(0,0,0,0.2)', padding: '2px 6px', borderRadius: 4, marginLeft: 4 }}>
-          SPACE
-        </span>
+    <section className="dock" aria-label="Launch controls">
+      <p className="coach" role="status" data-tone={tone}>{message}</p>
+      <BeamControls {...controls} busy={flying} />
+      <button className="btn drop" onClick={onFire} aria-keyshortcuts="Space">
+        <span>{flying ? 'Skip' : 'Drop!'}</span>
+        <kbd aria-hidden="true">space</kbd>
       </button>
-
-      {/* 2. Mission Target Banner */}
-      <div
-        style={{
-          background: '#E8F5E9',
-          border: '1.5px solid #A5D6A7',
-          borderRadius: 7,
-          padding: '6px 10px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          fontSize: 12,
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span style={{ fontSize: 16 }}>◎</span>
-          <span style={{ color: '#1B5E20', fontWeight: 800 }}>
-            🪂 Safe Landing Bar:
-          </span>
-          <span style={{ fontFamily: 'ui-monospace, monospace', fontWeight: 700, color: '#2E7D32' }}>
-            x {currentLvl.goal.landing.min}–{currentLvl.goal.landing.max}
-          </span>
-        </div>
-        {currentLvl.goal.loss && (
-          <span style={{ color: '#1565C0', fontWeight: 700, fontSize: 11, background: '#E3F2FD', padding: '1px 5px', borderRadius: 4 }}>
-            💧 {currentLvl.goal.loss.min}–{currentLvl.goal.loss.max} eV
-          </span>
-        )}
-      </div>
-
-      {/* 3. Launch Knobs: Power & Aim Offset */}
-      <div
-        style={{
-          background: '#F8FAFC',
-          border: '1px solid #E2E8F0',
-          borderRadius: 8,
-          padding: '10px 12px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 10,
-        }}
-      >
-        {/* Launch Power */}
-        <div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 }}>
-            <span style={{ fontSize: 12, fontWeight: 800, color: '#1E293B' }}>
-              ⚡ DROP ENERGY / POWER
-            </span>
-            <span
-              style={{
-                fontFamily: 'ui-monospace, monospace',
-                fontSize: 13,
-                fontWeight: 800,
-                color: '#0284C7',
-                background: '#E0F2FE',
-                padding: '1px 7px',
-                borderRadius: 4,
-              }}
-            >
-              {energy} keV
-            </span>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <button
-              disabled={isFiring || energy <= minEnergy}
-              onClick={() => nudgeEnergy(-energyStep)}
-              style={{
-                border: '1px solid #CBD5E1',
-                background: '#F1F5F9',
-                borderRadius: 4,
-                cursor: isFiring || energy <= minEnergy ? 'not-allowed' : 'pointer',
-                padding: '2px 7px',
-                fontWeight: 800,
-                fontSize: 12,
-                color: '#334155',
-              }}
-            >
-              –
-            </button>
-            <input
-              type="range"
-              aria-label="Incident energy"
-              min={minEnergy}
-              max={maxEnergy}
-              step={energyStep}
-              value={energy}
-              disabled={isFiring}
-              onChange={handleEnergyChange}
-              style={{ flex: 1, accentColor: '#0284C7', cursor: isFiring ? 'not-allowed' : 'pointer' }}
-            />
-            <button
-              disabled={isFiring || energy >= maxEnergy}
-              onClick={() => nudgeEnergy(energyStep)}
-              style={{
-                border: '1px solid #CBD5E1',
-                background: '#F1F5F9',
-                borderRadius: 4,
-                cursor: isFiring || energy >= maxEnergy ? 'not-allowed' : 'pointer',
-                padding: '2px 7px',
-                fontWeight: 800,
-                fontSize: 12,
-                color: '#334155',
-              }}
-            >
-              +
-            </button>
-          </div>
-        </div>
-
-        {/* Aim Offset (Drop Position) */}
-        <div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 }}>
-            <span style={{ fontSize: 12, fontWeight: 800, color: '#1E293B' }}>
-              🎯 DROP POSITION / IMPACT PARAMETER
-            </span>
-            <span
-              style={{
-                fontFamily: 'ui-monospace, monospace',
-                fontSize: 13,
-                fontWeight: 800,
-                color: '#059669',
-                background: '#D1FAE5',
-                padding: '1px 7px',
-                borderRadius: 4,
-              }}
-            >
-              {impact > 0 ? '+' : ''}{impact} pm
-            </span>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <button
-              disabled={isFiring || impact <= minImpact}
-              onClick={() => nudgeImpact(-1)}
-              style={{
-                border: '1px solid #CBD5E1',
-                background: '#F1F5F9',
-                borderRadius: 4,
-                cursor: isFiring || impact <= minImpact ? 'not-allowed' : 'pointer',
-                padding: '2px 7px',
-                fontWeight: 800,
-                fontSize: 12,
-                color: '#334155',
-              }}
-            >
-              –
-            </button>
-            <input
-              type="range"
-              aria-label="Impact parameter"
-              min={minImpact}
-              max={maxImpact}
-              step={impactStep}
-              value={impact}
-              disabled={isFiring}
-              onChange={handleImpactChange}
-              style={{ flex: 1, accentColor: '#059669', cursor: isFiring ? 'not-allowed' : 'pointer' }}
-            />
-            <button
-              disabled={isFiring || impact >= maxImpact}
-              onClick={() => nudgeImpact(1)}
-              style={{
-                border: '1px solid #CBD5E1',
-                background: '#F1F5F9',
-                borderRadius: 4,
-                cursor: isFiring || impact >= maxImpact ? 'not-allowed' : 'pointer',
-                padding: '2px 7px',
-                fontWeight: 800,
-                fontSize: 12,
-                color: '#334155',
-              }}
-            >
-              +
-            </button>
-          </div>
-          <div style={{ fontSize: 10.5, color: '#64748B', marginTop: 2 }}>
-            Allowed drop slot: {minImpact} to {maxImpact} pm (drag the parachute rig or use the slider)
-          </div>
-        </div>
-      </div>
-
-      <div style={{ background: '#EFF6FF', border: '1px solid #BFDBFE', borderRadius: 7, padding: '9px 11px', fontSize: 12, lineHeight: 1.5 }}>
-        <strong>Scattering clue</strong>
-        <div>{currentLvl.brief}</div>
-        <div style={{ color: '#526B84', marginTop: 4 }}>Change one control at a time. Compare the new path with your previous trails.</div>
-      </div>
-
-      {/* Feedback describes the experiment without revealing a winning setting. */}
-      <div
-        style={{
-          fontFamily: 'ui-monospace, monospace',
-          fontSize: 11.5,
-          background: '#0F172A',
-          color: '#38BDF8',
-          borderRadius: 7,
-          padding: '8px 10px',
-          minHeight: 65,
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'center',
-          boxShadow: 'inset 0 1px 4px rgba(0,0,0,0.3)',
-        }}
-      >
-        {isFiring ? (
-          <div>
-            <div style={{ color: '#4ADE80', fontWeight: 800 }}>► 🪂 PARACHUTE IN FLIGHT</div>
-            <div style={{ color: '#94A3B8', marginTop: 2 }}>
-              Energy lost in the cloud: {Math.round(currentLiveLoss * 10) / 10} eV
-            </div>
-          </div>
-        ) : activeResult ? (
-          <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span>Landing: <strong style={{ color: '#FFF' }}>x = {activeResult.landingX?.toFixed(1) ?? 'off surface'}</strong></span>
-              <span style={{ fontWeight: 800, color: isHit ? '#4ADE80' : '#F87171' }}>
-                {isHit ? '✓ SAFE LANDING!' : '✗ OUTSIDE GOAL'}
-              </span>
-            </div>
-            {isHit ? (
-              <div style={{ marginTop: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ color: '#4ADE80', fontWeight: 800 }}>🎉 SAFE TOUCHDOWN!</span>
-                {nextLevel && (
-                  <button
-                    onClick={handleNextLevel}
-                    style={{
-                      background: '#22C55E',
-                      color: '#FFF',
-                      border: 'none',
-                      borderRadius: 4,
-                      padding: '2px 8px',
-                      fontWeight: 800,
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 2,
-                    }}
-                  >
-                    Next Level <ChevronRight size={13} />
-                  </button>
-                )}
-              </div>
-            ) : (
-              <div style={{ color: '#FCD34D', fontSize: 10.5, marginTop: 2 }}>
-                {activeResult.landingX === null
-                  ? 'The electron did not reach the landing strip. Try a different launch position or energy.'
-                  : (activeResult.landingX ?? 0) < currentLvl.goal.landing.min
-                  ? 'Landed left of the target. Adjust the launch position or energy.'
-                  : (activeResult.landingX ?? 0) > currentLvl.goal.landing.max
-                  ? 'Landed right of the target. Adjust the launch position or energy.'
-                  : 'On target; adjust the path or energy to meet the loss window.'}
-              </div>
-            )}
-          </div>
-        ) : (
-          <div style={{ color: '#94A3B8' }}>
-            <span style={{ color: '#38BDF8', fontWeight: 700 }}>🪂 Parachute ready.</span> Press Spacebar or Drop Electron.
-          </div>
-        )}
-      </div>
-      {isHit && <p style={{ margin: 0, fontSize: 12, color: '#1B5E20', lineHeight: 1.5 }}>{currentLvl.winNote}</p>}
-      {!!state.levelRecords[currentLevelId]?.shotLogs.length && (
-        <div style={{ fontSize: 11, color: '#334155' }}>
-          <strong>Recent experiments</strong>
-          <table style={{ width: '100%', marginTop: 5, borderCollapse: 'collapse', textAlign: 'right' }}>
-            <thead><tr><th>keV</th><th>Position</th><th>Landing x</th><th>Loss eV</th><th>Result</th></tr></thead>
-            <tbody>{state.levelRecords[currentLevelId].shotLogs.slice(-3).reverse().map(shot => (
-              <tr key={shot.id}><td>{shot.energyKeV}</td><td>{shot.impactPm}</td><td>{shot.landingX ?? 'Miss'}</td><td>{shot.lossEV}</td><td>{shot.hit ? 'Hit' : 'Retry'}</td></tr>
-            ))}</tbody>
-          </table>
-        </div>
-      )}
-    </div>
+    </section>
   );
 };
